@@ -1,8 +1,10 @@
 # TransSans VF for OnePlus 15
 
-[Русский](README.md) · [Font source and verification](SOURCE.md)
+[Русский](README.md) · [OxygenOS 17 research](RESEARCH.en.md) · [Font source and verification](SOURCE.md)
 
 Install TransSans VF 1.04 via USB ADB and root. This uses OxygenOS's custom font directory without changing the region, flashing partitions or installing a Magisk module. Script prompts are in Russian. Confirmation words are shown below.
+
+**Can I do this without root?** We found no supported way to install an arbitrary system-wide TTF on the tested build without root. The [research report](RESEARCH.en.md) explains how Theme Store applies HomeRun, why Settings can highlight Roboto, and what we learned about zFont, QR previews, Shizuku and overlays.
 
 ## Screenshots
 

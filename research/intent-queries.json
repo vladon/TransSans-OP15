@@ -1,0 +1,1648 @@
+{
+  "build": "CPH2747_17.0.2.301(EX01)",
+  "user": "0",
+  "package": "com.oplus.themestore",
+  "sha256": "cad8bc9175e666d93eec2f6babf51aa3d581de26d331eb35f46262ec68d17c1c",
+  "summary": {
+    "control": {
+      "queries": 6,
+      "matched": 6
+    },
+    "send": {
+      "queries": 8,
+      "matched": 0
+    },
+    "view": {
+      "queries": 144,
+      "matched": 0
+    },
+    "with_data": {
+      "queries": 72,
+      "matched": 0
+    }
+  },
+  "queries": [
+    {
+      "group": "control",
+      "action": "com.oplus.themestore.action.SET_FONT",
+      "uri": null,
+      "mime": null,
+      "matches": [
+        "com.oplus.themestore/com.nearme.themespace.activities.LocalProductListActivity"
+      ]
+    },
+    {
+      "group": "control",
+      "action": "com.nearme.themespace.SET_FONT",
+      "uri": null,
+      "mime": null,
+      "matches": [
+        "com.oplus.themestore/com.nearme.themespace.activities.LocalProductListActivity"
+      ]
+    },
+    {
+      "group": "control",
+      "action": "com.oplus.themestore.action.SET_FONT_INDIVIDUATION",
+      "uri": null,
+      "mime": null,
+      "matches": [
+        "com.oplus.themestore/com.nearme.themespace.activities.SinglePageCardActivity"
+      ]
+    },
+    {
+      "group": "control",
+      "action": "com.nearme.themespace.partner.SET_FONT",
+      "uri": null,
+      "mime": null,
+      "matches": [
+        "com.oplus.themestore/com.nearme.themespace.activities.InputLandingActivity"
+      ]
+    },
+    {
+      "group": "control",
+      "action": "com.heytap.themestore.action.FONT_FOR_NOTE",
+      "uri": null,
+      "mime": null,
+      "matches": [
+        "com.oplus.themestore/com.os_feature.CalenderOsActivity"
+      ]
+    },
+    {
+      "group": "control",
+      "action": "com.oplus.themestore.action.PREVIEW_THEME",
+      "uri": null,
+      "mime": null,
+      "matches": [
+        "com.oplus.themestore/com.nearme.themespace.activities.ThemeDetailActivity"
+      ]
+    },
+    {
+      "group": "send",
+      "action": "android.intent.action.SEND",
+      "uri": null,
+      "mime": "application/zip",
+      "matches": []
+    },
+    {
+      "group": "send",
+      "action": "android.intent.action.SEND",
+      "uri": null,
+      "mime": "application/x-zip-compressed",
+      "matches": []
+    },
+    {
+      "group": "send",
+      "action": "android.intent.action.SEND",
+      "uri": null,
+      "mime": "application/octet-stream",
+      "matches": []
+    },
+    {
+      "group": "send",
+      "action": "android.intent.action.SEND",
+      "uri": null,
+      "mime": "font/ttf",
+      "matches": []
+    },
+    {
+      "group": "send",
+      "action": "android.intent.action.SEND",
+      "uri": null,
+      "mime": "font/otf",
+      "matches": []
+    },
+    {
+      "group": "send",
+      "action": "android.intent.action.SEND",
+      "uri": null,
+      "mime": "application/x-font-ttf",
+      "matches": []
+    },
+    {
+      "group": "send",
+      "action": "android.intent.action.SEND",
+      "uri": null,
+      "mime": "application/x-font-opentype",
+      "matches": []
+    },
+    {
+      "group": "send",
+      "action": "android.intent.action.SEND",
+      "uri": null,
+      "mime": "application/vnd.android.package-archive",
+      "matches": []
+    },
+    {
+      "group": "view",
+      "action": "android.intent.action.VIEW",
+      "uri": "content://example.invalid/TransSans.crf",
+      "mime": null,
+      "matches": []
+    },
+    {
+      "group": "view",
+      "action": "android.intent.action.VIEW",
+      "uri": "content://example.invalid/TransSans.crf",
+      "mime": "application/zip",
+      "matches": []
+    },
+    {
+      "group": "view",
+      "action": "android.intent.action.VIEW",
+      "uri": "content://example.invalid/TransSans.crf",
+      "mime": "application/x-zip-compressed",
+      "matches": []
+    },
+    {
+      "group": "view",
+      "action": "android.intent.action.VIEW",
+      "uri": "content://example.invalid/TransSans.crf",
+      "mime": "application/octet-stream",
+      "matches": []
+    },
+    {
+      "group": "view",
+      "action": "android.intent.action.VIEW",
+      "uri": "content://example.invalid/TransSans.crf",
+      "mime": "font/ttf",
+      "matches": []
+    },
+    {
+      "group": "view",
+      "action": "android.intent.action.VIEW",
+      "uri": "content://example.invalid/TransSans.crf",
+      "mime": "font/otf",
+      "matches": []
+    },
+    {
+      "group": "view",
+      "action": "android.intent.action.VIEW",
+      "uri": "content://example.invalid/TransSans.crf",
+      "mime": "application/x-font-ttf",
+      "matches": []
+    },
+    {
+      "group": "view",
+      "action": "android.intent.action.VIEW",
+      "uri": "content://example.invalid/TransSans.crf",
+      "mime": "application/x-font-opentype",
+      "matches": []
+    },
+    {
+      "group": "view",
+      "action": "android.intent.action.VIEW",
+      "uri": "content://example.invalid/TransSans.crf",
+      "mime": "application/vnd.android.package-archive",
+      "matches": []
+    },
+    {
+      "group": "with_data",
+      "action": "com.oplus.themestore.action.SET_FONT",
+      "uri": "content://example.invalid/TransSans.crf",
+      "mime": null,
+      "matches": []
+    },
+    {
+      "group": "with_data",
+      "action": "com.oplus.themestore.action.SET_FONT",
+      "uri": "content://example.invalid/TransSans.crf",
+      "mime": "application/zip",
+      "matches": []
+    },
+    {
+      "group": "with_data",
+      "action": "com.oplus.themestore.action.SET_FONT",
+      "uri": "content://example.invalid/TransSans.crf",
+      "mime": "font/ttf",
+      "matches": []
+    },
+    {
+      "group": "with_data",
+      "action": "com.nearme.themespace.SET_FONT",
+      "uri": "content://example.invalid/TransSans.crf",
+      "mime": null,
+      "matches": []
+    },
+    {
+      "group": "with_data",
+      "action": "com.nearme.themespace.SET_FONT",
+      "uri": "content://example.invalid/TransSans.crf",
+      "mime": "application/zip",
+      "matches": []
+    },
+    {
+      "group": "with_data",
+      "action": "com.nearme.themespace.SET_FONT",
+      "uri": "content://example.invalid/TransSans.crf",
+      "mime": "font/ttf",
+      "matches": []
+    },
+    {
+      "group": "with_data",
+      "action": "com.oplus.themestore.action.SET_FONT_INDIVIDUATION",
+      "uri": "content://example.invalid/TransSans.crf",
+      "mime": null,
+      "matches": []
+    },
+    {
+      "group": "with_data",
+      "action": "com.oplus.themestore.action.SET_FONT_INDIVIDUATION",
+      "uri": "content://example.invalid/TransSans.crf",
+      "mime": "application/zip",
+      "matches": []
+    },
+    {
+      "group": "with_data",
+      "action": "com.oplus.themestore.action.SET_FONT_INDIVIDUATION",
+      "uri": "content://example.invalid/TransSans.crf",
+      "mime": "font/ttf",
+      "matches": []
+    },
+    {
+      "group": "with_data",
+      "action": "com.nearme.themespace.partner.SET_FONT",
+      "uri": "content://example.invalid/TransSans.crf",
+      "mime": null,
+      "matches": []
+    },
+    {
+      "group": "with_data",
+      "action": "com.nearme.themespace.partner.SET_FONT",
+      "uri": "content://example.invalid/TransSans.crf",
+      "mime": "application/zip",
+      "matches": []
+    },
+    {
+      "group": "with_data",
+      "action": "com.nearme.themespace.partner.SET_FONT",
+      "uri": "content://example.invalid/TransSans.crf",
+      "mime": "font/ttf",
+      "matches": []
+    },
+    {
+      "group": "with_data",
+      "action": "com.heytap.themestore.action.FONT_FOR_NOTE",
+      "uri": "content://example.invalid/TransSans.crf",
+      "mime": null,
+      "matches": []
+    },
+    {
+      "group": "with_data",
+      "action": "com.heytap.themestore.action.FONT_FOR_NOTE",
+      "uri": "content://example.invalid/TransSans.crf",
+      "mime": "application/zip",
+      "matches": []
+    },
+    {
+      "group": "with_data",
+      "action": "com.heytap.themestore.action.FONT_FOR_NOTE",
+      "uri": "content://example.invalid/TransSans.crf",
+      "mime": "font/ttf",
+      "matches": []
+    },
+    {
+      "group": "with_data",
+      "action": "com.oplus.themestore.action.PREVIEW_THEME",
+      "uri": "content://example.invalid/TransSans.crf",
+      "mime": null,
+      "matches": []
+    },
+    {
+      "group": "with_data",
+      "action": "com.oplus.themestore.action.PREVIEW_THEME",
+      "uri": "content://example.invalid/TransSans.crf",
+      "mime": "application/zip",
+      "matches": []
+    },
+    {
+      "group": "with_data",
+      "action": "com.oplus.themestore.action.PREVIEW_THEME",
+      "uri": "content://example.invalid/TransSans.crf",
+      "mime": "font/ttf",
+      "matches": []
+    },
+    {
+      "group": "view",
+      "action": "android.intent.action.VIEW",
+      "uri": "content://example.invalid/TransSans.ctr",
+      "mime": null,
+      "matches": []
+    },
+    {
+      "group": "view",
+      "action": "android.intent.action.VIEW",
+      "uri": "content://example.invalid/TransSans.ctr",
+      "mime": "application/zip",
+      "matches": []
+    },
+    {
+      "group": "view",
+      "action": "android.intent.action.VIEW",
+      "uri": "content://example.invalid/TransSans.ctr",
+      "mime": "application/x-zip-compressed",
+      "matches": []
+    },
+    {
+      "group": "view",
+      "action": "android.intent.action.VIEW",
+      "uri": "content://example.invalid/TransSans.ctr",
+      "mime": "application/octet-stream",
+      "matches": []
+    },
+    {
+      "group": "view",
+      "action": "android.intent.action.VIEW",
+      "uri": "content://example.invalid/TransSans.ctr",
+      "mime": "font/ttf",
+      "matches": []
+    },
+    {
+      "group": "view",
+      "action": "android.intent.action.VIEW",
+      "uri": "content://example.invalid/TransSans.ctr",
+      "mime": "font/otf",
+      "matches": []
+    },
+    {
+      "group": "view",
+      "action": "android.intent.action.VIEW",
+      "uri": "content://example.invalid/TransSans.ctr",
+      "mime": "application/x-font-ttf",
+      "matches": []
+    },
+    {
+      "group": "view",
+      "action": "android.intent.action.VIEW",
+      "uri": "content://example.invalid/TransSans.ctr",
+      "mime": "application/x-font-opentype",
+      "matches": []
+    },
+    {
+      "group": "view",
+      "action": "android.intent.action.VIEW",
+      "uri": "content://example.invalid/TransSans.ctr",
+      "mime": "application/vnd.android.package-archive",
+      "matches": []
+    },
+    {
+      "group": "view",
+      "action": "android.intent.action.VIEW",
+      "uri": "content://example.invalid/TransSans.ttf",
+      "mime": null,
+      "matches": []
+    },
+    {
+      "group": "view",
+      "action": "android.intent.action.VIEW",
+      "uri": "content://example.invalid/TransSans.ttf",
+      "mime": "application/zip",
+      "matches": []
+    },
+    {
+      "group": "view",
+      "action": "android.intent.action.VIEW",
+      "uri": "content://example.invalid/TransSans.ttf",
+      "mime": "application/x-zip-compressed",
+      "matches": []
+    },
+    {
+      "group": "view",
+      "action": "android.intent.action.VIEW",
+      "uri": "content://example.invalid/TransSans.ttf",
+      "mime": "application/octet-stream",
+      "matches": []
+    },
+    {
+      "group": "view",
+      "action": "android.intent.action.VIEW",
+      "uri": "content://example.invalid/TransSans.ttf",
+      "mime": "font/ttf",
+      "matches": []
+    },
+    {
+      "group": "view",
+      "action": "android.intent.action.VIEW",
+      "uri": "content://example.invalid/TransSans.ttf",
+      "mime": "font/otf",
+      "matches": []
+    },
+    {
+      "group": "view",
+      "action": "android.intent.action.VIEW",
+      "uri": "content://example.invalid/TransSans.ttf",
+      "mime": "application/x-font-ttf",
+      "matches": []
+    },
+    {
+      "group": "view",
+      "action": "android.intent.action.VIEW",
+      "uri": "content://example.invalid/TransSans.ttf",
+      "mime": "application/x-font-opentype",
+      "matches": []
+    },
+    {
+      "group": "view",
+      "action": "android.intent.action.VIEW",
+      "uri": "content://example.invalid/TransSans.ttf",
+      "mime": "application/vnd.android.package-archive",
+      "matches": []
+    },
+    {
+      "group": "with_data",
+      "action": "com.oplus.themestore.action.SET_FONT",
+      "uri": "content://example.invalid/TransSans.ttf",
+      "mime": null,
+      "matches": []
+    },
+    {
+      "group": "with_data",
+      "action": "com.oplus.themestore.action.SET_FONT",
+      "uri": "content://example.invalid/TransSans.ttf",
+      "mime": "application/zip",
+      "matches": []
+    },
+    {
+      "group": "with_data",
+      "action": "com.oplus.themestore.action.SET_FONT",
+      "uri": "content://example.invalid/TransSans.ttf",
+      "mime": "font/ttf",
+      "matches": []
+    },
+    {
+      "group": "with_data",
+      "action": "com.nearme.themespace.SET_FONT",
+      "uri": "content://example.invalid/TransSans.ttf",
+      "mime": null,
+      "matches": []
+    },
+    {
+      "group": "with_data",
+      "action": "com.nearme.themespace.SET_FONT",
+      "uri": "content://example.invalid/TransSans.ttf",
+      "mime": "application/zip",
+      "matches": []
+    },
+    {
+      "group": "with_data",
+      "action": "com.nearme.themespace.SET_FONT",
+      "uri": "content://example.invalid/TransSans.ttf",
+      "mime": "font/ttf",
+      "matches": []
+    },
+    {
+      "group": "with_data",
+      "action": "com.oplus.themestore.action.SET_FONT_INDIVIDUATION",
+      "uri": "content://example.invalid/TransSans.ttf",
+      "mime": null,
+      "matches": []
+    },
+    {
+      "group": "with_data",
+      "action": "com.oplus.themestore.action.SET_FONT_INDIVIDUATION",
+      "uri": "content://example.invalid/TransSans.ttf",
+      "mime": "application/zip",
+      "matches": []
+    },
+    {
+      "group": "with_data",
+      "action": "com.oplus.themestore.action.SET_FONT_INDIVIDUATION",
+      "uri": "content://example.invalid/TransSans.ttf",
+      "mime": "font/ttf",
+      "matches": []
+    },
+    {
+      "group": "with_data",
+      "action": "com.nearme.themespace.partner.SET_FONT",
+      "uri": "content://example.invalid/TransSans.ttf",
+      "mime": null,
+      "matches": []
+    },
+    {
+      "group": "with_data",
+      "action": "com.nearme.themespace.partner.SET_FONT",
+      "uri": "content://example.invalid/TransSans.ttf",
+      "mime": "application/zip",
+      "matches": []
+    },
+    {
+      "group": "with_data",
+      "action": "com.nearme.themespace.partner.SET_FONT",
+      "uri": "content://example.invalid/TransSans.ttf",
+      "mime": "font/ttf",
+      "matches": []
+    },
+    {
+      "group": "with_data",
+      "action": "com.heytap.themestore.action.FONT_FOR_NOTE",
+      "uri": "content://example.invalid/TransSans.ttf",
+      "mime": null,
+      "matches": []
+    },
+    {
+      "group": "with_data",
+      "action": "com.heytap.themestore.action.FONT_FOR_NOTE",
+      "uri": "content://example.invalid/TransSans.ttf",
+      "mime": "application/zip",
+      "matches": []
+    },
+    {
+      "group": "with_data",
+      "action": "com.heytap.themestore.action.FONT_FOR_NOTE",
+      "uri": "content://example.invalid/TransSans.ttf",
+      "mime": "font/ttf",
+      "matches": []
+    },
+    {
+      "group": "with_data",
+      "action": "com.oplus.themestore.action.PREVIEW_THEME",
+      "uri": "content://example.invalid/TransSans.ttf",
+      "mime": null,
+      "matches": []
+    },
+    {
+      "group": "with_data",
+      "action": "com.oplus.themestore.action.PREVIEW_THEME",
+      "uri": "content://example.invalid/TransSans.ttf",
+      "mime": "application/zip",
+      "matches": []
+    },
+    {
+      "group": "with_data",
+      "action": "com.oplus.themestore.action.PREVIEW_THEME",
+      "uri": "content://example.invalid/TransSans.ttf",
+      "mime": "font/ttf",
+      "matches": []
+    },
+    {
+      "group": "view",
+      "action": "android.intent.action.VIEW",
+      "uri": "content://example.invalid/TransSans.otf",
+      "mime": null,
+      "matches": []
+    },
+    {
+      "group": "view",
+      "action": "android.intent.action.VIEW",
+      "uri": "content://example.invalid/TransSans.otf",
+      "mime": "application/zip",
+      "matches": []
+    },
+    {
+      "group": "view",
+      "action": "android.intent.action.VIEW",
+      "uri": "content://example.invalid/TransSans.otf",
+      "mime": "application/x-zip-compressed",
+      "matches": []
+    },
+    {
+      "group": "view",
+      "action": "android.intent.action.VIEW",
+      "uri": "content://example.invalid/TransSans.otf",
+      "mime": "application/octet-stream",
+      "matches": []
+    },
+    {
+      "group": "view",
+      "action": "android.intent.action.VIEW",
+      "uri": "content://example.invalid/TransSans.otf",
+      "mime": "font/ttf",
+      "matches": []
+    },
+    {
+      "group": "view",
+      "action": "android.intent.action.VIEW",
+      "uri": "content://example.invalid/TransSans.otf",
+      "mime": "font/otf",
+      "matches": []
+    },
+    {
+      "group": "view",
+      "action": "android.intent.action.VIEW",
+      "uri": "content://example.invalid/TransSans.otf",
+      "mime": "application/x-font-ttf",
+      "matches": []
+    },
+    {
+      "group": "view",
+      "action": "android.intent.action.VIEW",
+      "uri": "content://example.invalid/TransSans.otf",
+      "mime": "application/x-font-opentype",
+      "matches": []
+    },
+    {
+      "group": "view",
+      "action": "android.intent.action.VIEW",
+      "uri": "content://example.invalid/TransSans.otf",
+      "mime": "application/vnd.android.package-archive",
+      "matches": []
+    },
+    {
+      "group": "view",
+      "action": "android.intent.action.VIEW",
+      "uri": "content://example.invalid/TransSans.zip",
+      "mime": null,
+      "matches": []
+    },
+    {
+      "group": "view",
+      "action": "android.intent.action.VIEW",
+      "uri": "content://example.invalid/TransSans.zip",
+      "mime": "application/zip",
+      "matches": []
+    },
+    {
+      "group": "view",
+      "action": "android.intent.action.VIEW",
+      "uri": "content://example.invalid/TransSans.zip",
+      "mime": "application/x-zip-compressed",
+      "matches": []
+    },
+    {
+      "group": "view",
+      "action": "android.intent.action.VIEW",
+      "uri": "content://example.invalid/TransSans.zip",
+      "mime": "application/octet-stream",
+      "matches": []
+    },
+    {
+      "group": "view",
+      "action": "android.intent.action.VIEW",
+      "uri": "content://example.invalid/TransSans.zip",
+      "mime": "font/ttf",
+      "matches": []
+    },
+    {
+      "group": "view",
+      "action": "android.intent.action.VIEW",
+      "uri": "content://example.invalid/TransSans.zip",
+      "mime": "font/otf",
+      "matches": []
+    },
+    {
+      "group": "view",
+      "action": "android.intent.action.VIEW",
+      "uri": "content://example.invalid/TransSans.zip",
+      "mime": "application/x-font-ttf",
+      "matches": []
+    },
+    {
+      "group": "view",
+      "action": "android.intent.action.VIEW",
+      "uri": "content://example.invalid/TransSans.zip",
+      "mime": "application/x-font-opentype",
+      "matches": []
+    },
+    {
+      "group": "view",
+      "action": "android.intent.action.VIEW",
+      "uri": "content://example.invalid/TransSans.zip",
+      "mime": "application/vnd.android.package-archive",
+      "matches": []
+    },
+    {
+      "group": "view",
+      "action": "android.intent.action.VIEW",
+      "uri": "content://example.invalid/TransSans.font",
+      "mime": null,
+      "matches": []
+    },
+    {
+      "group": "view",
+      "action": "android.intent.action.VIEW",
+      "uri": "content://example.invalid/TransSans.font",
+      "mime": "application/zip",
+      "matches": []
+    },
+    {
+      "group": "view",
+      "action": "android.intent.action.VIEW",
+      "uri": "content://example.invalid/TransSans.font",
+      "mime": "application/x-zip-compressed",
+      "matches": []
+    },
+    {
+      "group": "view",
+      "action": "android.intent.action.VIEW",
+      "uri": "content://example.invalid/TransSans.font",
+      "mime": "application/octet-stream",
+      "matches": []
+    },
+    {
+      "group": "view",
+      "action": "android.intent.action.VIEW",
+      "uri": "content://example.invalid/TransSans.font",
+      "mime": "font/ttf",
+      "matches": []
+    },
+    {
+      "group": "view",
+      "action": "android.intent.action.VIEW",
+      "uri": "content://example.invalid/TransSans.font",
+      "mime": "font/otf",
+      "matches": []
+    },
+    {
+      "group": "view",
+      "action": "android.intent.action.VIEW",
+      "uri": "content://example.invalid/TransSans.font",
+      "mime": "application/x-font-ttf",
+      "matches": []
+    },
+    {
+      "group": "view",
+      "action": "android.intent.action.VIEW",
+      "uri": "content://example.invalid/TransSans.font",
+      "mime": "application/x-font-opentype",
+      "matches": []
+    },
+    {
+      "group": "view",
+      "action": "android.intent.action.VIEW",
+      "uri": "content://example.invalid/TransSans.font",
+      "mime": "application/vnd.android.package-archive",
+      "matches": []
+    },
+    {
+      "group": "view",
+      "action": "android.intent.action.VIEW",
+      "uri": "content://example.invalid/TransSans.apk",
+      "mime": null,
+      "matches": []
+    },
+    {
+      "group": "view",
+      "action": "android.intent.action.VIEW",
+      "uri": "content://example.invalid/TransSans.apk",
+      "mime": "application/zip",
+      "matches": []
+    },
+    {
+      "group": "view",
+      "action": "android.intent.action.VIEW",
+      "uri": "content://example.invalid/TransSans.apk",
+      "mime": "application/x-zip-compressed",
+      "matches": []
+    },
+    {
+      "group": "view",
+      "action": "android.intent.action.VIEW",
+      "uri": "content://example.invalid/TransSans.apk",
+      "mime": "application/octet-stream",
+      "matches": []
+    },
+    {
+      "group": "view",
+      "action": "android.intent.action.VIEW",
+      "uri": "content://example.invalid/TransSans.apk",
+      "mime": "font/ttf",
+      "matches": []
+    },
+    {
+      "group": "view",
+      "action": "android.intent.action.VIEW",
+      "uri": "content://example.invalid/TransSans.apk",
+      "mime": "font/otf",
+      "matches": []
+    },
+    {
+      "group": "view",
+      "action": "android.intent.action.VIEW",
+      "uri": "content://example.invalid/TransSans.apk",
+      "mime": "application/x-font-ttf",
+      "matches": []
+    },
+    {
+      "group": "view",
+      "action": "android.intent.action.VIEW",
+      "uri": "content://example.invalid/TransSans.apk",
+      "mime": "application/x-font-opentype",
+      "matches": []
+    },
+    {
+      "group": "view",
+      "action": "android.intent.action.VIEW",
+      "uri": "content://example.invalid/TransSans.apk",
+      "mime": "application/vnd.android.package-archive",
+      "matches": []
+    },
+    {
+      "group": "view",
+      "action": "android.intent.action.VIEW",
+      "uri": "content://example.invalid/TransSans.theme",
+      "mime": null,
+      "matches": []
+    },
+    {
+      "group": "view",
+      "action": "android.intent.action.VIEW",
+      "uri": "content://example.invalid/TransSans.theme",
+      "mime": "application/zip",
+      "matches": []
+    },
+    {
+      "group": "view",
+      "action": "android.intent.action.VIEW",
+      "uri": "content://example.invalid/TransSans.theme",
+      "mime": "application/x-zip-compressed",
+      "matches": []
+    },
+    {
+      "group": "view",
+      "action": "android.intent.action.VIEW",
+      "uri": "content://example.invalid/TransSans.theme",
+      "mime": "application/octet-stream",
+      "matches": []
+    },
+    {
+      "group": "view",
+      "action": "android.intent.action.VIEW",
+      "uri": "content://example.invalid/TransSans.theme",
+      "mime": "font/ttf",
+      "matches": []
+    },
+    {
+      "group": "view",
+      "action": "android.intent.action.VIEW",
+      "uri": "content://example.invalid/TransSans.theme",
+      "mime": "font/otf",
+      "matches": []
+    },
+    {
+      "group": "view",
+      "action": "android.intent.action.VIEW",
+      "uri": "content://example.invalid/TransSans.theme",
+      "mime": "application/x-font-ttf",
+      "matches": []
+    },
+    {
+      "group": "view",
+      "action": "android.intent.action.VIEW",
+      "uri": "content://example.invalid/TransSans.theme",
+      "mime": "application/x-font-opentype",
+      "matches": []
+    },
+    {
+      "group": "view",
+      "action": "android.intent.action.VIEW",
+      "uri": "content://example.invalid/TransSans.theme",
+      "mime": "application/vnd.android.package-archive",
+      "matches": []
+    },
+    {
+      "group": "view",
+      "action": "android.intent.action.VIEW",
+      "uri": "file:///sdcard/Download/TransSans.crf",
+      "mime": null,
+      "matches": []
+    },
+    {
+      "group": "view",
+      "action": "android.intent.action.VIEW",
+      "uri": "file:///sdcard/Download/TransSans.crf",
+      "mime": "application/zip",
+      "matches": []
+    },
+    {
+      "group": "view",
+      "action": "android.intent.action.VIEW",
+      "uri": "file:///sdcard/Download/TransSans.crf",
+      "mime": "application/x-zip-compressed",
+      "matches": []
+    },
+    {
+      "group": "view",
+      "action": "android.intent.action.VIEW",
+      "uri": "file:///sdcard/Download/TransSans.crf",
+      "mime": "application/octet-stream",
+      "matches": []
+    },
+    {
+      "group": "view",
+      "action": "android.intent.action.VIEW",
+      "uri": "file:///sdcard/Download/TransSans.crf",
+      "mime": "font/ttf",
+      "matches": []
+    },
+    {
+      "group": "view",
+      "action": "android.intent.action.VIEW",
+      "uri": "file:///sdcard/Download/TransSans.crf",
+      "mime": "font/otf",
+      "matches": []
+    },
+    {
+      "group": "view",
+      "action": "android.intent.action.VIEW",
+      "uri": "file:///sdcard/Download/TransSans.crf",
+      "mime": "application/x-font-ttf",
+      "matches": []
+    },
+    {
+      "group": "view",
+      "action": "android.intent.action.VIEW",
+      "uri": "file:///sdcard/Download/TransSans.crf",
+      "mime": "application/x-font-opentype",
+      "matches": []
+    },
+    {
+      "group": "view",
+      "action": "android.intent.action.VIEW",
+      "uri": "file:///sdcard/Download/TransSans.crf",
+      "mime": "application/vnd.android.package-archive",
+      "matches": []
+    },
+    {
+      "group": "with_data",
+      "action": "com.oplus.themestore.action.SET_FONT",
+      "uri": "file:///sdcard/Download/TransSans.crf",
+      "mime": null,
+      "matches": []
+    },
+    {
+      "group": "with_data",
+      "action": "com.oplus.themestore.action.SET_FONT",
+      "uri": "file:///sdcard/Download/TransSans.crf",
+      "mime": "application/zip",
+      "matches": []
+    },
+    {
+      "group": "with_data",
+      "action": "com.oplus.themestore.action.SET_FONT",
+      "uri": "file:///sdcard/Download/TransSans.crf",
+      "mime": "font/ttf",
+      "matches": []
+    },
+    {
+      "group": "with_data",
+      "action": "com.nearme.themespace.SET_FONT",
+      "uri": "file:///sdcard/Download/TransSans.crf",
+      "mime": null,
+      "matches": []
+    },
+    {
+      "group": "with_data",
+      "action": "com.nearme.themespace.SET_FONT",
+      "uri": "file:///sdcard/Download/TransSans.crf",
+      "mime": "application/zip",
+      "matches": []
+    },
+    {
+      "group": "with_data",
+      "action": "com.nearme.themespace.SET_FONT",
+      "uri": "file:///sdcard/Download/TransSans.crf",
+      "mime": "font/ttf",
+      "matches": []
+    },
+    {
+      "group": "with_data",
+      "action": "com.oplus.themestore.action.SET_FONT_INDIVIDUATION",
+      "uri": "file:///sdcard/Download/TransSans.crf",
+      "mime": null,
+      "matches": []
+    },
+    {
+      "group": "with_data",
+      "action": "com.oplus.themestore.action.SET_FONT_INDIVIDUATION",
+      "uri": "file:///sdcard/Download/TransSans.crf",
+      "mime": "application/zip",
+      "matches": []
+    },
+    {
+      "group": "with_data",
+      "action": "com.oplus.themestore.action.SET_FONT_INDIVIDUATION",
+      "uri": "file:///sdcard/Download/TransSans.crf",
+      "mime": "font/ttf",
+      "matches": []
+    },
+    {
+      "group": "with_data",
+      "action": "com.nearme.themespace.partner.SET_FONT",
+      "uri": "file:///sdcard/Download/TransSans.crf",
+      "mime": null,
+      "matches": []
+    },
+    {
+      "group": "with_data",
+      "action": "com.nearme.themespace.partner.SET_FONT",
+      "uri": "file:///sdcard/Download/TransSans.crf",
+      "mime": "application/zip",
+      "matches": []
+    },
+    {
+      "group": "with_data",
+      "action": "com.nearme.themespace.partner.SET_FONT",
+      "uri": "file:///sdcard/Download/TransSans.crf",
+      "mime": "font/ttf",
+      "matches": []
+    },
+    {
+      "group": "with_data",
+      "action": "com.heytap.themestore.action.FONT_FOR_NOTE",
+      "uri": "file:///sdcard/Download/TransSans.crf",
+      "mime": null,
+      "matches": []
+    },
+    {
+      "group": "with_data",
+      "action": "com.heytap.themestore.action.FONT_FOR_NOTE",
+      "uri": "file:///sdcard/Download/TransSans.crf",
+      "mime": "application/zip",
+      "matches": []
+    },
+    {
+      "group": "with_data",
+      "action": "com.heytap.themestore.action.FONT_FOR_NOTE",
+      "uri": "file:///sdcard/Download/TransSans.crf",
+      "mime": "font/ttf",
+      "matches": []
+    },
+    {
+      "group": "with_data",
+      "action": "com.oplus.themestore.action.PREVIEW_THEME",
+      "uri": "file:///sdcard/Download/TransSans.crf",
+      "mime": null,
+      "matches": []
+    },
+    {
+      "group": "with_data",
+      "action": "com.oplus.themestore.action.PREVIEW_THEME",
+      "uri": "file:///sdcard/Download/TransSans.crf",
+      "mime": "application/zip",
+      "matches": []
+    },
+    {
+      "group": "with_data",
+      "action": "com.oplus.themestore.action.PREVIEW_THEME",
+      "uri": "file:///sdcard/Download/TransSans.crf",
+      "mime": "font/ttf",
+      "matches": []
+    },
+    {
+      "group": "view",
+      "action": "android.intent.action.VIEW",
+      "uri": "file:///sdcard/Download/TransSans.ctr",
+      "mime": null,
+      "matches": []
+    },
+    {
+      "group": "view",
+      "action": "android.intent.action.VIEW",
+      "uri": "file:///sdcard/Download/TransSans.ctr",
+      "mime": "application/zip",
+      "matches": []
+    },
+    {
+      "group": "view",
+      "action": "android.intent.action.VIEW",
+      "uri": "file:///sdcard/Download/TransSans.ctr",
+      "mime": "application/x-zip-compressed",
+      "matches": []
+    },
+    {
+      "group": "view",
+      "action": "android.intent.action.VIEW",
+      "uri": "file:///sdcard/Download/TransSans.ctr",
+      "mime": "application/octet-stream",
+      "matches": []
+    },
+    {
+      "group": "view",
+      "action": "android.intent.action.VIEW",
+      "uri": "file:///sdcard/Download/TransSans.ctr",
+      "mime": "font/ttf",
+      "matches": []
+    },
+    {
+      "group": "view",
+      "action": "android.intent.action.VIEW",
+      "uri": "file:///sdcard/Download/TransSans.ctr",
+      "mime": "font/otf",
+      "matches": []
+    },
+    {
+      "group": "view",
+      "action": "android.intent.action.VIEW",
+      "uri": "file:///sdcard/Download/TransSans.ctr",
+      "mime": "application/x-font-ttf",
+      "matches": []
+    },
+    {
+      "group": "view",
+      "action": "android.intent.action.VIEW",
+      "uri": "file:///sdcard/Download/TransSans.ctr",
+      "mime": "application/x-font-opentype",
+      "matches": []
+    },
+    {
+      "group": "view",
+      "action": "android.intent.action.VIEW",
+      "uri": "file:///sdcard/Download/TransSans.ctr",
+      "mime": "application/vnd.android.package-archive",
+      "matches": []
+    },
+    {
+      "group": "view",
+      "action": "android.intent.action.VIEW",
+      "uri": "file:///sdcard/Download/TransSans.ttf",
+      "mime": null,
+      "matches": []
+    },
+    {
+      "group": "view",
+      "action": "android.intent.action.VIEW",
+      "uri": "file:///sdcard/Download/TransSans.ttf",
+      "mime": "application/zip",
+      "matches": []
+    },
+    {
+      "group": "view",
+      "action": "android.intent.action.VIEW",
+      "uri": "file:///sdcard/Download/TransSans.ttf",
+      "mime": "application/x-zip-compressed",
+      "matches": []
+    },
+    {
+      "group": "view",
+      "action": "android.intent.action.VIEW",
+      "uri": "file:///sdcard/Download/TransSans.ttf",
+      "mime": "application/octet-stream",
+      "matches": []
+    },
+    {
+      "group": "view",
+      "action": "android.intent.action.VIEW",
+      "uri": "file:///sdcard/Download/TransSans.ttf",
+      "mime": "font/ttf",
+      "matches": []
+    },
+    {
+      "group": "view",
+      "action": "android.intent.action.VIEW",
+      "uri": "file:///sdcard/Download/TransSans.ttf",
+      "mime": "font/otf",
+      "matches": []
+    },
+    {
+      "group": "view",
+      "action": "android.intent.action.VIEW",
+      "uri": "file:///sdcard/Download/TransSans.ttf",
+      "mime": "application/x-font-ttf",
+      "matches": []
+    },
+    {
+      "group": "view",
+      "action": "android.intent.action.VIEW",
+      "uri": "file:///sdcard/Download/TransSans.ttf",
+      "mime": "application/x-font-opentype",
+      "matches": []
+    },
+    {
+      "group": "view",
+      "action": "android.intent.action.VIEW",
+      "uri": "file:///sdcard/Download/TransSans.ttf",
+      "mime": "application/vnd.android.package-archive",
+      "matches": []
+    },
+    {
+      "group": "with_data",
+      "action": "com.oplus.themestore.action.SET_FONT",
+      "uri": "file:///sdcard/Download/TransSans.ttf",
+      "mime": null,
+      "matches": []
+    },
+    {
+      "group": "with_data",
+      "action": "com.oplus.themestore.action.SET_FONT",
+      "uri": "file:///sdcard/Download/TransSans.ttf",
+      "mime": "application/zip",
+      "matches": []
+    },
+    {
+      "group": "with_data",
+      "action": "com.oplus.themestore.action.SET_FONT",
+      "uri": "file:///sdcard/Download/TransSans.ttf",
+      "mime": "font/ttf",
+      "matches": []
+    },
+    {
+      "group": "with_data",
+      "action": "com.nearme.themespace.SET_FONT",
+      "uri": "file:///sdcard/Download/TransSans.ttf",
+      "mime": null,
+      "matches": []
+    },
+    {
+      "group": "with_data",
+      "action": "com.nearme.themespace.SET_FONT",
+      "uri": "file:///sdcard/Download/TransSans.ttf",
+      "mime": "application/zip",
+      "matches": []
+    },
+    {
+      "group": "with_data",
+      "action": "com.nearme.themespace.SET_FONT",
+      "uri": "file:///sdcard/Download/TransSans.ttf",
+      "mime": "font/ttf",
+      "matches": []
+    },
+    {
+      "group": "with_data",
+      "action": "com.oplus.themestore.action.SET_FONT_INDIVIDUATION",
+      "uri": "file:///sdcard/Download/TransSans.ttf",
+      "mime": null,
+      "matches": []
+    },
+    {
+      "group": "with_data",
+      "action": "com.oplus.themestore.action.SET_FONT_INDIVIDUATION",
+      "uri": "file:///sdcard/Download/TransSans.ttf",
+      "mime": "application/zip",
+      "matches": []
+    },
+    {
+      "group": "with_data",
+      "action": "com.oplus.themestore.action.SET_FONT_INDIVIDUATION",
+      "uri": "file:///sdcard/Download/TransSans.ttf",
+      "mime": "font/ttf",
+      "matches": []
+    },
+    {
+      "group": "with_data",
+      "action": "com.nearme.themespace.partner.SET_FONT",
+      "uri": "file:///sdcard/Download/TransSans.ttf",
+      "mime": null,
+      "matches": []
+    },
+    {
+      "group": "with_data",
+      "action": "com.nearme.themespace.partner.SET_FONT",
+      "uri": "file:///sdcard/Download/TransSans.ttf",
+      "mime": "application/zip",
+      "matches": []
+    },
+    {
+      "group": "with_data",
+      "action": "com.nearme.themespace.partner.SET_FONT",
+      "uri": "file:///sdcard/Download/TransSans.ttf",
+      "mime": "font/ttf",
+      "matches": []
+    },
+    {
+      "group": "with_data",
+      "action": "com.heytap.themestore.action.FONT_FOR_NOTE",
+      "uri": "file:///sdcard/Download/TransSans.ttf",
+      "mime": null,
+      "matches": []
+    },
+    {
+      "group": "with_data",
+      "action": "com.heytap.themestore.action.FONT_FOR_NOTE",
+      "uri": "file:///sdcard/Download/TransSans.ttf",
+      "mime": "application/zip",
+      "matches": []
+    },
+    {
+      "group": "with_data",
+      "action": "com.heytap.themestore.action.FONT_FOR_NOTE",
+      "uri": "file:///sdcard/Download/TransSans.ttf",
+      "mime": "font/ttf",
+      "matches": []
+    },
+    {
+      "group": "with_data",
+      "action": "com.oplus.themestore.action.PREVIEW_THEME",
+      "uri": "file:///sdcard/Download/TransSans.ttf",
+      "mime": null,
+      "matches": []
+    },
+    {
+      "group": "with_data",
+      "action": "com.oplus.themestore.action.PREVIEW_THEME",
+      "uri": "file:///sdcard/Download/TransSans.ttf",
+      "mime": "application/zip",
+      "matches": []
+    },
+    {
+      "group": "with_data",
+      "action": "com.oplus.themestore.action.PREVIEW_THEME",
+      "uri": "file:///sdcard/Download/TransSans.ttf",
+      "mime": "font/ttf",
+      "matches": []
+    },
+    {
+      "group": "view",
+      "action": "android.intent.action.VIEW",
+      "uri": "file:///sdcard/Download/TransSans.otf",
+      "mime": null,
+      "matches": []
+    },
+    {
+      "group": "view",
+      "action": "android.intent.action.VIEW",
+      "uri": "file:///sdcard/Download/TransSans.otf",
+      "mime": "application/zip",
+      "matches": []
+    },
+    {
+      "group": "view",
+      "action": "android.intent.action.VIEW",
+      "uri": "file:///sdcard/Download/TransSans.otf",
+      "mime": "application/x-zip-compressed",
+      "matches": []
+    },
+    {
+      "group": "view",
+      "action": "android.intent.action.VIEW",
+      "uri": "file:///sdcard/Download/TransSans.otf",
+      "mime": "application/octet-stream",
+      "matches": []
+    },
+    {
+      "group": "view",
+      "action": "android.intent.action.VIEW",
+      "uri": "file:///sdcard/Download/TransSans.otf",
+      "mime": "font/ttf",
+      "matches": []
+    },
+    {
+      "group": "view",
+      "action": "android.intent.action.VIEW",
+      "uri": "file:///sdcard/Download/TransSans.otf",
+      "mime": "font/otf",
+      "matches": []
+    },
+    {
+      "group": "view",
+      "action": "android.intent.action.VIEW",
+      "uri": "file:///sdcard/Download/TransSans.otf",
+      "mime": "application/x-font-ttf",
+      "matches": []
+    },
+    {
+      "group": "view",
+      "action": "android.intent.action.VIEW",
+      "uri": "file:///sdcard/Download/TransSans.otf",
+      "mime": "application/x-font-opentype",
+      "matches": []
+    },
+    {
+      "group": "view",
+      "action": "android.intent.action.VIEW",
+      "uri": "file:///sdcard/Download/TransSans.otf",
+      "mime": "application/vnd.android.package-archive",
+      "matches": []
+    },
+    {
+      "group": "view",
+      "action": "android.intent.action.VIEW",
+      "uri": "file:///sdcard/Download/TransSans.zip",
+      "mime": null,
+      "matches": []
+    },
+    {
+      "group": "view",
+      "action": "android.intent.action.VIEW",
+      "uri": "file:///sdcard/Download/TransSans.zip",
+      "mime": "application/zip",
+      "matches": []
+    },
+    {
+      "group": "view",
+      "action": "android.intent.action.VIEW",
+      "uri": "file:///sdcard/Download/TransSans.zip",
+      "mime": "application/x-zip-compressed",
+      "matches": []
+    },
+    {
+      "group": "view",
+      "action": "android.intent.action.VIEW",
+      "uri": "file:///sdcard/Download/TransSans.zip",
+      "mime": "application/octet-stream",
+      "matches": []
+    },
+    {
+      "group": "view",
+      "action": "android.intent.action.VIEW",
+      "uri": "file:///sdcard/Download/TransSans.zip",
+      "mime": "font/ttf",
+      "matches": []
+    },
+    {
+      "group": "view",
+      "action": "android.intent.action.VIEW",
+      "uri": "file:///sdcard/Download/TransSans.zip",
+      "mime": "font/otf",
+      "matches": []
+    },
+    {
+      "group": "view",
+      "action": "android.intent.action.VIEW",
+      "uri": "file:///sdcard/Download/TransSans.zip",
+      "mime": "application/x-font-ttf",
+      "matches": []
+    },
+    {
+      "group": "view",
+      "action": "android.intent.action.VIEW",
+      "uri": "file:///sdcard/Download/TransSans.zip",
+      "mime": "application/x-font-opentype",
+      "matches": []
+    },
+    {
+      "group": "view",
+      "action": "android.intent.action.VIEW",
+      "uri": "file:///sdcard/Download/TransSans.zip",
+      "mime": "application/vnd.android.package-archive",
+      "matches": []
+    },
+    {
+      "group": "view",
+      "action": "android.intent.action.VIEW",
+      "uri": "file:///sdcard/Download/TransSans.font",
+      "mime": null,
+      "matches": []
+    },
+    {
+      "group": "view",
+      "action": "android.intent.action.VIEW",
+      "uri": "file:///sdcard/Download/TransSans.font",
+      "mime": "application/zip",
+      "matches": []
+    },
+    {
+      "group": "view",
+      "action": "android.intent.action.VIEW",
+      "uri": "file:///sdcard/Download/TransSans.font",
+      "mime": "application/x-zip-compressed",
+      "matches": []
+    },
+    {
+      "group": "view",
+      "action": "android.intent.action.VIEW",
+      "uri": "file:///sdcard/Download/TransSans.font",
+      "mime": "application/octet-stream",
+      "matches": []
+    },
+    {
+      "group": "view",
+      "action": "android.intent.action.VIEW",
+      "uri": "file:///sdcard/Download/TransSans.font",
+      "mime": "font/ttf",
+      "matches": []
+    },
+    {
+      "group": "view",
+      "action": "android.intent.action.VIEW",
+      "uri": "file:///sdcard/Download/TransSans.font",
+      "mime": "font/otf",
+      "matches": []
+    },
+    {
+      "group": "view",
+      "action": "android.intent.action.VIEW",
+      "uri": "file:///sdcard/Download/TransSans.font",
+      "mime": "application/x-font-ttf",
+      "matches": []
+    },
+    {
+      "group": "view",
+      "action": "android.intent.action.VIEW",
+      "uri": "file:///sdcard/Download/TransSans.font",
+      "mime": "application/x-font-opentype",
+      "matches": []
+    },
+    {
+      "group": "view",
+      "action": "android.intent.action.VIEW",
+      "uri": "file:///sdcard/Download/TransSans.font",
+      "mime": "application/vnd.android.package-archive",
+      "matches": []
+    },
+    {
+      "group": "view",
+      "action": "android.intent.action.VIEW",
+      "uri": "file:///sdcard/Download/TransSans.apk",
+      "mime": null,
+      "matches": []
+    },
+    {
+      "group": "view",
+      "action": "android.intent.action.VIEW",
+      "uri": "file:///sdcard/Download/TransSans.apk",
+      "mime": "application/zip",
+      "matches": []
+    },
+    {
+      "group": "view",
+      "action": "android.intent.action.VIEW",
+      "uri": "file:///sdcard/Download/TransSans.apk",
+      "mime": "application/x-zip-compressed",
+      "matches": []
+    },
+    {
+      "group": "view",
+      "action": "android.intent.action.VIEW",
+      "uri": "file:///sdcard/Download/TransSans.apk",
+      "mime": "application/octet-stream",
+      "matches": []
+    },
+    {
+      "group": "view",
+      "action": "android.intent.action.VIEW",
+      "uri": "file:///sdcard/Download/TransSans.apk",
+      "mime": "font/ttf",
+      "matches": []
+    },
+    {
+      "group": "view",
+      "action": "android.intent.action.VIEW",
+      "uri": "file:///sdcard/Download/TransSans.apk",
+      "mime": "font/otf",
+      "matches": []
+    },
+    {
+      "group": "view",
+      "action": "android.intent.action.VIEW",
+      "uri": "file:///sdcard/Download/TransSans.apk",
+      "mime": "application/x-font-ttf",
+      "matches": []
+    },
+    {
+      "group": "view",
+      "action": "android.intent.action.VIEW",
+      "uri": "file:///sdcard/Download/TransSans.apk",
+      "mime": "application/x-font-opentype",
+      "matches": []
+    },
+    {
+      "group": "view",
+      "action": "android.intent.action.VIEW",
+      "uri": "file:///sdcard/Download/TransSans.apk",
+      "mime": "application/vnd.android.package-archive",
+      "matches": []
+    },
+    {
+      "group": "view",
+      "action": "android.intent.action.VIEW",
+      "uri": "file:///sdcard/Download/TransSans.theme",
+      "mime": null,
+      "matches": []
+    },
+    {
+      "group": "view",
+      "action": "android.intent.action.VIEW",
+      "uri": "file:///sdcard/Download/TransSans.theme",
+      "mime": "application/zip",
+      "matches": []
+    },
+    {
+      "group": "view",
+      "action": "android.intent.action.VIEW",
+      "uri": "file:///sdcard/Download/TransSans.theme",
+      "mime": "application/x-zip-compressed",
+      "matches": []
+    },
+    {
+      "group": "view",
+      "action": "android.intent.action.VIEW",
+      "uri": "file:///sdcard/Download/TransSans.theme",
+      "mime": "application/octet-stream",
+      "matches": []
+    },
+    {
+      "group": "view",
+      "action": "android.intent.action.VIEW",
+      "uri": "file:///sdcard/Download/TransSans.theme",
+      "mime": "font/ttf",
+      "matches": []
+    },
+    {
+      "group": "view",
+      "action": "android.intent.action.VIEW",
+      "uri": "file:///sdcard/Download/TransSans.theme",
+      "mime": "font/otf",
+      "matches": []
+    },
+    {
+      "group": "view",
+      "action": "android.intent.action.VIEW",
+      "uri": "file:///sdcard/Download/TransSans.theme",
+      "mime": "application/x-font-ttf",
+      "matches": []
+    },
+    {
+      "group": "view",
+      "action": "android.intent.action.VIEW",
+      "uri": "file:///sdcard/Download/TransSans.theme",
+      "mime": "application/x-font-opentype",
+      "matches": []
+    },
+    {
+      "group": "view",
+      "action": "android.intent.action.VIEW",
+      "uri": "file:///sdcard/Download/TransSans.theme",
+      "mime": "application/vnd.android.package-archive",
+      "matches": []
+    }
+  ]
+}

@@ -1,0 +1,109 @@
+{
+  "device_build": "CPH2747_17.0.2.301(EX01)",
+  "theme_store_samples": [
+    {
+      "package": "com.oplus.themestore",
+      "version": "EU_17.20.8",
+      "code": 1720080,
+      "sha256": "cad8bc9175e666d93eec2f6babf51aa3d581de26d331eb35f46262ec68d17c1c",
+      "certs_by_sdk": {
+        "minSdkVersion=33, maxSdkVersion=2147483647": "73fdfac3648f7205da3e43b8a501380e747e79182dc672923618e08b90293891",
+        "minSdkVersion=24, maxSdkVersion=32": "01659f979d273a455539c21c69c6a6e6805fe936cc1a5d18fcfa1a34dce5a5df"
+      },
+      "manage_storage": false,
+      "preview_theme": true,
+      "designer_receiver": false,
+      "designer_action": false,
+      "font_mime": false,
+      "theme_service_permission": "oppo.permission.OPPO_COMPONENT_SAFE",
+      "dex_build_markers": [
+        "oplusOverseaRelease"
+      ]
+    },
+    {
+      "package": "com.oplus.themestore",
+      "version": "EXP_17.20.5",
+      "code": 1720053,
+      "sha256": "aa8d9745dffeb17a7cf1afff3c9c397fb24fd4903200fb66535058e0b6fc1e25",
+      "certs_by_sdk": {
+        "minSdkVersion=33, maxSdkVersion=2147483647": "73fdfac3648f7205da3e43b8a501380e747e79182dc672923618e08b90293891",
+        "minSdkVersion=24, maxSdkVersion=32": "01659f979d273a455539c21c69c6a6e6805fe936cc1a5d18fcfa1a34dce5a5df"
+      },
+      "manage_storage": true,
+      "preview_theme": true,
+      "designer_receiver": false,
+      "designer_action": false,
+      "font_mime": false,
+      "theme_service_permission": "oppo.permission.OPPO_COMPONENT_SAFE",
+      "dex_build_markers": [
+        "oplusOverseaRelease"
+      ]
+    },
+    {
+      "package": "com.oplus.themestore",
+      "version": "EXP_17.22.0",
+      "code": 1722005,
+      "sha256": "7d046589d2a9105eb623cb687bd5de7fc119fc0f91f118dde7e754f17e5998e2",
+      "certs_by_sdk": {
+        "minSdkVersion=33, maxSdkVersion=2147483647": "73fdfac3648f7205da3e43b8a501380e747e79182dc672923618e08b90293891",
+        "minSdkVersion=24, maxSdkVersion=32": "01659f979d273a455539c21c69c6a6e6805fe936cc1a5d18fcfa1a34dce5a5df"
+      },
+      "manage_storage": true,
+      "preview_theme": true,
+      "designer_receiver": false,
+      "designer_action": false,
+      "font_mime": false,
+      "theme_service_permission": "oppo.permission.OPPO_COMPONENT_SAFE",
+      "dex_build_markers": [
+        "oplusOverseaRelease"
+      ]
+    },
+    {
+      "package": "com.heytap.themestore",
+      "version": "17.25.0",
+      "code": 1725003,
+      "sha256": "e6a1238512635ea3a6cadc9cae9cab0a76a99f565f0254d5aa304274b9991a33",
+      "certs_by_sdk": {
+        "minSdkVersion=37, maxSdkVersion=2147483647": "adbc251cf9ba7b9d8571f334b4dfb62b4ef6420e672637116b6c61d904102666",
+        "minSdkVersion=24, maxSdkVersion=36": "289cc3429f496460b66ac2a876c040091aaef55b5eb942c2ce697ef3b1201459"
+      },
+      "manage_storage": true,
+      "preview_theme": true,
+      "designer_receiver": false,
+      "designer_action": false,
+      "font_mime": false,
+      "theme_service_permission": "oppo.permission.OPPO_COMPONENT_SAFE",
+      "dex_build_markers": [
+        "heytapChinaRelease"
+      ]
+    },
+    {
+      "package": "com.heytap.themestore",
+      "version": "17.26.00beta1",
+      "code": 1726000,
+      "sha256": "8a76f5054e320d06f14c98f82a74ef69f9eb4da5b4d39ee1fd70bb6b813ed598",
+      "certs_by_sdk": {
+        "minSdkVersion=37, maxSdkVersion=2147483647": "adbc251cf9ba7b9d8571f334b4dfb62b4ef6420e672637116b6c61d904102666",
+        "minSdkVersion=24, maxSdkVersion=36": "289cc3429f496460b66ac2a876c040091aaef55b5eb942c2ce697ef3b1201459"
+      },
+      "manage_storage": true,
+      "preview_theme": true,
+      "designer_receiver": false,
+      "designer_action": false,
+      "font_mime": false,
+      "theme_service_permission": "oppo.permission.OPPO_COMPONENT_SAFE",
+      "dex_build_markers": [
+        "heytapChinaRelease"
+      ]
+    }
+  ],
+  "other_sha256": {
+    "/system/framework/services.jar": "adff51d20341e2bc948c6c79f1873b69f76bbf6c4a0249401c2a15136c04da9a",
+    "/system/framework/oplus-services.jar": "1da2e5db394eb808612cbaa4c15c29f1c0492f3bebc72522e4f34de720874000",
+    "/system/framework/oplus-framework.jar": "ffa7dd2362dbfd2ff285c1e783053161be34b2519c1c3c46306a629deb161368",
+    "/product/overlay/FontNotoSerifSource/FontNotoSerifSourceOverlay.apk": "749ed4376f24043756bd3149a5ff241f2b92acff7b20fe0883178000d78eba5c",
+    "Settings.apk": "a3de2da5b5cb51b6e329ee73f75a4a189f80a8c9b052e812fb36b9b35c1c04b7",
+    "UXDesign.apk": "12d57c186c0e1d1ef3365bd631550784f62e911f84c951828e918c0be789035e",
+    "zfont.apk": "c5b634d780a9e71a310f61fec86468c8fe62f34d98d669e7c2935b1cee01f804"
+  }
+}

@@ -1,0 +1,123 @@
+{
+  "device_build": "CPH2747_17.0.2.301(EX01)",
+  "theme_store_version": "EU_17.20.8",
+  "observations": [
+    {
+      "stage": "before_download",
+      "store_type_4_rows": [
+        {
+          "master_id": -2011756223,
+          "name": "Default font",
+          "type": 4,
+          "currentSize": 0,
+          "fileSize": 2097152,
+          "downloadStatus": 256,
+          "apply_time": 0
+        }
+      ],
+      "customized_regular_sha256": "8022ad5aac9eed227b92ff8052ea90e351442f7348b505bc4f4312fb9ddde16c",
+      "links": {
+        "OplusOSUI-Regular.ttf": "/data/format_unclear/font/Customized-Regular.ttf",
+        "OplusOSUI-Static-Regular.ttf": "/data/format_unclear/font/Customized-Regular.ttf"
+      }
+    },
+    {
+      "stage": "listed_before_media_grant",
+      "store_type_4_rows": [
+        {
+          "master_id": -2011756223,
+          "name": "Default font",
+          "type": 4,
+          "currentSize": 0,
+          "fileSize": 2097152,
+          "downloadStatus": 256,
+          "apply_time": 0
+        },
+        {
+          "master_id": 4891777,
+          "name": "HomeRun",
+          "type": 4,
+          "currentSize": 1407290,
+          "fileSize": 1407290,
+          "downloadStatus": 256,
+          "apply_time": 0
+        }
+      ],
+      "customized_regular_sha256": "8022ad5aac9eed227b92ff8052ea90e351442f7348b505bc4f4312fb9ddde16c",
+      "links": {
+        "OplusOSUI-Regular.ttf": "/data/format_unclear/font/Customized-Regular.ttf",
+        "OplusOSUI-Static-Regular.ttf": "/data/format_unclear/font/Customized-Regular.ttf"
+      }
+    },
+    {
+      "stage": "homerun_active",
+      "store_type_4_rows": [
+        {
+          "master_id": -2011756223,
+          "name": "Default font",
+          "type": 4,
+          "currentSize": 0,
+          "fileSize": 2097152,
+          "downloadStatus": 256,
+          "apply_time": 0
+        },
+        {
+          "master_id": 4891777,
+          "name": "HomeRun",
+          "type": 4,
+          "currentSize": 1407290,
+          "fileSize": 1407290,
+          "downloadStatus": 256,
+          "apply_time": 0
+        }
+      ],
+      "customized_regular_sha256": "85a37f80b173cf4f8fc417acad02c26e26d3c32c06957304b8581f53e62a1f15",
+      "links": {
+        "OplusOSUI-Regular.ttf": "/data/format_unclear/font/Customized-Regular.ttf",
+        "OplusOSUI-Static-Regular.ttf": "/data/format_unclear/font/Customized-Regular.ttf"
+      },
+      "font_resource": {
+        "masterId": 4891777,
+        "resourceType": 4,
+        "sourceType": "SKU_SINGLE",
+        "independentScope": true,
+        "themeScope": false
+      }
+    },
+    {
+      "stage": "default_reapplied",
+      "store_type_4_rows": [
+        {
+          "master_id": -2011756223,
+          "name": "Default font",
+          "type": 4,
+          "currentSize": 0,
+          "fileSize": 2097152,
+          "downloadStatus": 256,
+          "apply_time": 0
+        },
+        {
+          "master_id": 4891777,
+          "name": "HomeRun",
+          "type": 4,
+          "currentSize": 1407290,
+          "fileSize": 1407290,
+          "downloadStatus": 256,
+          "apply_time": 0
+        }
+      ],
+      "customized_regular_sha256": null,
+      "links": {
+        "OplusOSUI-Regular.ttf": "/system/fonts/Roboto-Regular.ttf",
+        "OplusOSUI-Static-Regular.ttf": "/system/fonts/RobotoStatic-Regular.ttf"
+      },
+      "font_resource": {
+        "masterId": -2011756223,
+        "resourceType": 4,
+        "sourceType": "SKU_SINGLE",
+        "independentScope": true,
+        "themeScope": false
+      }
+    }
+  ]
+}

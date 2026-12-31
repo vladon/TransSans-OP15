@@ -1,0 +1,90 @@
+[
+  {
+    "id": 4877379,
+    "name": "3DLineGrey",
+    "size": 3747110,
+    "global_theme": false,
+    "components": [
+      "com.oppo.launcher",
+      "icons",
+      "wallpaper",
+      "lockscreen"
+    ],
+    "archives": {
+      "com.oppo.launcher": {
+        "entries": 11,
+        "fonts": []
+      },
+      "icons": {
+        "entries": 91,
+        "fonts": []
+      }
+    }
+  },
+  {
+    "id": 4780613,
+    "name": "Golden Letters Font",
+    "size": 2452262,
+    "global_theme": false,
+    "components": [
+      "com.oppo.launcher",
+      "lockscreen",
+      "wallpaper",
+      "icons"
+    ],
+    "archives": {
+      "com.oppo.launcher": {
+        "entries": 11,
+        "fonts": []
+      },
+      "icons": {
+        "entries": 82,
+        "fonts": []
+      }
+    }
+  },
+  {
+    "id": 4867751,
+    "name": "BrushstrokeFontUX",
+    "size": 6716305,
+    "global_theme": false,
+    "components": [
+      "com.oppo.launcher",
+      "icons",
+      "wallpaper",
+      "lockscreen"
+    ],
+    "archives": {
+      "com.oppo.launcher": {
+        "entries": 11,
+        "fonts": []
+      },
+      "icons": {
+        "entries": 91,
+        "fonts": []
+      }
+    }
+  },
+  {
+    "id": 4838497,
+    "name": "DecorativeFontUX",
+    "size": 4625934,
+    "global_theme": false,
+    "components": [
+      "com.oppo.launcher",
+      "icons",
+      "wallpaper",
+      "lockscreen"
+    ],
+    "archives": {
+      "com.oppo.launcher": {
+        "entries": 11,
+        "fonts": []
+      },
+      "icons": {
+        "entries": 91,
+        "fonts": []
+      }
+    }
+  }
+]
