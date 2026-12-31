@@ -1,0 +1,130 @@
+"""Run the device shell locally with temporary files and simulated Android commands."""
+
+import hashlib
+from pathlib import Path
+from subprocess import run
+from tempfile import TemporaryDirectory
+
+root = Path(__file__).resolve().parent
+font = b"synthetic test font"
+script = (
+    (root / "device.sh")
+    .read_text()
+    .replace(
+        "8022ad5aac9eed227b92ff8052ea90e351442f7348b505bc4f4312fb9ddde16c",
+        hashlib.sha256(font).hexdigest(),
+    )
+)
+default = "com.monotype.android.font.system.default.font"
+more = "local.transsans.vf"
+mock = """
+send_font(){ printf "synthetic test font"; }
+id(){ echo 0; }
+am(){ echo 0; }
+getprop(){
+ case "$1" in
+ ro.product.model) echo CPH2747;;
+ ro.product.device) echo OP611FL1;;
+ ro.build.version.sdk) echo 37;;
+ ro.build.version.release) echo 17;;
+ ro.build.display.id) echo 'CPH2747_17.0.2.301(EX01)';;
+ ro.build.version.ota) echo CPH2747_11.C.86;;
+ sys.boot_completed) echo 1;;
+ ro.crypto.type) echo file;;
+ esac
+}
+settings(){
+ [ "$1 $2 $4 $5" = "--user 0 system current_typeface" ] || exit 22
+ case "$3" in
+ get) cat face;;
+ put) [ ! -f deny ] || return 1; echo "$6" >face;;
+ delete) echo null >face;;
+ esac
+}
+getenforce(){ echo Enforcing; }
+ls(){ echo u:object_r:oem_font_data_file:s0; }
+stat(){
+ case "$2" in
+ '%u:%a') echo 0:600;;
+ '%u:%g:%a') echo 1000:1000:644;;
+ *) echo 1000:1000;;
+ esac
+}
+sync(){ :; }
+chown(){ :; }
+restorecon(){ :; }
+"""
+for start in [default, "other.font", "null", "", "deny", "later", "legacy"]:
+    with TemporaryDirectory() as temp:
+        t = Path(temp).resolve()
+        d = t / "data/format_unclear/font"
+        d.mkdir(parents=True)
+        src = script.replace("/data/", str(t) + "/data/").replace(
+            "/system/", str(t) + "/system/"
+        )
+        for name, sha in [
+            (
+                "fonts/Roboto-Regular.ttf",
+                "d5633ff957d2ecb1ce7716e86e11057091c3526042efe16fe1f65dfc06a65551",
+            ),
+            (
+                "etc/font_fallback.xml",
+                "cf20495587a08ed16f35304a899df416d67b44c67adc163379e230f9e18fa293",
+            ),
+        ]:
+            p = t / "system" / name
+            p.parent.mkdir(parents=True, exist_ok=True)
+            p.write_text(name)
+            src = src.replace(sha, hashlib.sha256(p.read_bytes()).hexdigest())
+        (t / "system/fonts/RobotoStatic-Regular.ttf").touch()
+        f = d / "Customized-Regular.ttf"
+        face = d / "face"
+        initial = default if start == "legacy" else start
+        face.write_text(initial + "\n")
+        old = start == "other.font"
+        if old:
+            f.write_bytes(b"old")
+
+        def links(active):
+            for a, b in [("Regular", "Roboto"), ("Static-Regular", "RobotoStatic")]:
+                l = d / ("OplusOSUI-" + a + ".ttf")
+                l.unlink(missing_ok=True)
+                l.symlink_to(f if active else t / "system/fonts" / (b + "-Regular.ttf"))
+
+        def execute(mode, ok=True):
+            r = run(
+                ["bash", "-s", mode],
+                input=mock + src,
+                text=True,
+                cwd=d,
+                capture_output=True,
+            )
+            assert (r.returncode == 0) == ok, (mode, r.stdout, r.stderr)
+            return r.stdout + r.stderr
+
+        links(old)
+        execute("check")
+        if start == "deny":
+            (d / "deny").touch()
+        execute("install", start != "deny")
+        assert f.read_bytes() == font
+        if start != "deny":
+            links(True)
+            execute("check")
+            inode = f.stat().st_ino
+            face.write_text(default)
+            assert "More" in execute("check", False) and face.read_text() == default
+            execute("install")
+            assert f.stat().st_ino == inode and face.read_text().strip() == more
+            execute("check")
+        if start == "legacy":
+            (d / ".transsans-typeface").unlink()
+        if start == "later":
+            face.write_text("user.choice")
+        execute("restore")
+        assert face.read_text().strip() == (
+            "user.choice" if start == "later" else initial
+        )
+        assert f.read_bytes() == b"old" if old else not f.exists()
+        assert not list(d.glob(".transsans*"))
+        print("PASS", repr(start))

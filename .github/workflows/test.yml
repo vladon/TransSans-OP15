@@ -1,0 +1,19 @@
+name: Offline tests
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: |
+          bash -n TransSans-ADB.sh
+          sh -n device.sh
+          shellcheck TransSans-ADB.sh
+          shellcheck -s sh device.sh
+          python3 test-download.py
+          python3 test-transsans.py
+          if git ls-files | grep -Ei '[.](ttf|otf|apk|img|zip|bin)$'; then exit 1; fi

@@ -1,0 +1,12 @@
+.work/
+.venv/
+__pycache__/
+.DS_Store
+*.ttf
+*.otf
+*.zip
+*.apk
+*.img
+*.bin
+*.log
+*.tmp
