@@ -6,6 +6,8 @@
 
 **Можно без root?** На проверенной сборке не нашли штатного способа установить свой TTF для всей системы. В [отчёте об экспериментах](RESEARCH.md) показано, как магазин применяет HomeRun, почему Settings может выделять Roboto и что удалось проверить с zFont, QR-кодом, Shizuku и оверлеями.
 
+**Обсуждение** · [4PDA на русском](https://4pda.to/forum/index.php?showtopic=1115315&st=1840#entry146757164) · [XDA Forums на английском](https://xdaforums.com/t/root-transsans-vf-from-tecno-pova-7-for-oneplus-15-oxygenos-17.4816061/)
+
 ## Скриншоты
 
 | До установки · Roboto | После установки · TransSans VF | После перезагрузки · More |

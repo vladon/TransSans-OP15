@@ -6,6 +6,8 @@ Install TransSans VF 1.04 via USB ADB and root. This uses OxygenOS's custom font
 
 **Can I do this without root?** We found no supported way to install an arbitrary system-wide TTF on the tested build without root. The [research report](RESEARCH.en.md) explains how Theme Store applies HomeRun, why Settings can highlight Roboto, and what we learned about zFont, QR previews, Shizuku and overlays.
 
+**Discussion** · [XDA Forums in English](https://xdaforums.com/t/root-transsans-vf-from-tecno-pova-7-for-oneplus-15-oxygenos-17.4816061/) · [4PDA in Russian](https://4pda.to/forum/index.php?showtopic=1115315&st=1840#entry146757164)
+
 ## Screenshots
 
 | Before · Roboto | After · TransSans VF | After reboot · More |
