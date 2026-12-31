@@ -4,6 +4,14 @@
 
 Install TransSans VF 1.04 via USB ADB and root. This uses OxygenOS's custom font directory without changing the region, flashing partitions or installing a Magisk module. Script prompts are in Russian. Confirmation words are shown below.
 
+## Screenshots
+
+| Before · Roboto | After · TransSans VF | After reboot · More |
+|:---:|:---:|:---:|
+| ![Display settings with Roboto](screenshots/roboto.png) | ![Display settings with TransSans VF](screenshots/transsans.png) | ![More selected in the Font settings after reboot](screenshots/more.png) |
+
+Compare the **Display & brightness** heading and the text under **Adaptive tone** on a OnePlus 15 running OxygenOS 17. Click an image to see it at full size.
+
 Test device: CPH2747 / OP611FL1 running OxygenOS 17.0.2.301(EX01), Android 17, user 0. The original installer was tested on this phone. This public version takes an external font. Other builds in the same EX01 / 11.C family must pass the device, SELinux, stock font and XML checks. Other models are unsupported.
 
 **Back up first.** There is no boot-loop recovery mechanism. Rollback depends on working ADB, root and access to /data. Disabling Magisk modules does not revert the change.
