@@ -161,3 +161,32 @@ dialog {
 dialog::backdrop {
   background: #0008;
 }
+#lang {
+  width: auto;
+  margin: 0;
+  padding: 6px 12px;
+  color: var(--accent);
+  background: var(--card);
+  font-size: 13px;
+}
+#platform {
+  margin-left: auto;
+}
+#name,
+#title {
+  overflow-wrap: anywhere;
+}
+#probe {
+  flex-shrink: 0;
+}
+#pick {
+  background: var(--tint);
+  color: var(--accent);
+}
+.custom #sample,
+.custom #digits {
+  font-family: Selected, sans-serif;
+}
+#sample {
+  white-space: pre-line;
+}

@@ -36,15 +36,39 @@ select_more() {
 }
 hash=8022ad5aac9eed227b92ff8052ea90e351442f7348b505bc4f4312fb9ddde16c
 digest() { sum=$(sha256sum "$1") || return 1; echo "${sum%% *}"; }
-for x in "$f" "$old" "$empty" "$saved" ColorOS-Regular.ttf Customized-Temp.ttf; do
+record=.transsans-sha256
+next=.transsans-pending
+for x in "$record" "$next" "$f" "$old" "$empty" "$saved" ColorOS-Regular.ttf Customized-Temp.ttf; do
  [ ! -L "$x" ] || die "Символическая ссылка: $x"
  [ ! -e "$x" ] || [ -f "$x" ] || die "Необычный тип файла: $x"
 done
+# Root-owned receipts bind rollback to the exact font we installed. A pending
+# receipt covers interruption between the font rename and the receipt rename.
+stock_hash=$hash
+current_hash=
+if [ -f "$f" ]; then current_hash=$(digest "$f"); fi
+for receipt in "$record" "$next"; do
+ if [ -f "$receipt" ]; then
+   [ "$(stat -c '%u:%a' "$receipt")" = 0:600 ] || die 'Invalid font receipt permissions'
+   if [ -n "$current_hash" ] && [ "$(cat "$receipt")" = "$current_hash" ]; then hash=$current_hash; fi
+ fi
+done
+kind=transsans
+[ "$hash" = "$stock_hash" ] || kind=custom
+target=$stock_hash
+if [ "$1" = custom ]; then
+ target=$2
+ set -- install
+fi
+switch=false
 case "$1" in status|restore|check|install|probe|repair) ;; *) die 'Неизвестная операция' ;; esac
 if [ "$1" = probe ]; then
  echo "BUILD=$(getprop ro.build.display.id)"
- if [ -f "$f" ] && [ "$(digest "$f")" = "$hash" ]; then
-   echo 'FILE=transsans'
+ if [ "$current_hash" = "$hash" ] || [ ! -f "$f" ]; then
+   if [ -f "$f" ]; then
+     echo "FILE=$kind"
+     echo "ACTIVE_SHA=$hash"
+   fi
    if { [ -f "$old" ] && [ ! -e "$empty" ]; } ||
       { [ -f "$empty" ] && [ ! -s "$empty" ] && [ ! -e "$old" ]; }; then
      echo 'BACKUP=available'
@@ -82,7 +106,7 @@ if [ "$1" = restore ]; then
  if [ "$current" = "$more" ]; then
    set_face "$previous" || die 'Файл восстановлен, но не удалось вернуть current_typeface.'
  fi
- rm -f "$saved"
+ rm -f "$saved" "$record" "$next"
  exit 0
 fi
 # Keep status and restore available after an OTA.
@@ -126,9 +150,9 @@ static=$(readlink OplusOSUI-Static-Regular.ttf) || die 'Нет ссылки Stat
 face=$(get_face) || die 'Не удалось прочитать System.current_typeface'
 echo "System.current_typeface=$face"
 if [ -f "$f" ] && [ "$(digest "$f")" = "$hash" ]; then
- [ "$regular" = "$d/$f" ] && [ "$static" = "$d/$f" ] || die 'TransSans есть, но ссылки не переключены. Проверьте status.'
+ [ "$regular" = "$d/$f" ] && [ "$static" = "$d/$f" ] || die 'Файл есть, но ссылки не переключены. Проверьте status.'
  [ "$(stat -c '%u:%g:%a' "$f")" = 1000:1000:644 ] &&
- [ "$(label "$f")" = "$font_label" ] || die 'Изменились права или метка TransSans'
+ [ "$(label "$f")" = "$font_label" ] || die 'Изменились права или метка шрифта'
  if [ -f "$old" ] && [ ! -e "$empty" ]; then
    echo 'Сохранён исходный шрифт.'
  elif [ -f "$empty" ] && [ ! -s "$empty" ] && [ ! -e "$old" ]; then
@@ -138,56 +162,71 @@ if [ -f "$f" ] && [ "$(digest "$f")" = "$hash" ]; then
  fi
  if [ "$face" != "$more" ]; then
    if [ "$1" = probe ]; then echo 'STATE=repair'; exit 0; fi
-   [ "$1" = install ] || [ "$1" = repair ] || die 'TransSans активен, но для More ожидается local.transsans.vf. Запустите install для восстановления метки.'
+   [ "$1" = install ] || [ "$1" = repair ] || die 'Шрифт активен, но для More ожидается local.transsans.vf. Запустите install для восстановления метки.'
    select_more
    exit 0
  fi
- echo 'Обе ссылки указывают на TransSans VF. Метка More проверена.'
+ echo "Обе ссылки проверены ($kind). Метка More проверена."
  if [ "$1" = probe ]; then echo 'STATE=active'; exit 0; fi
  [ "$1" = check ] && exit 0
- exit 1
-fi
-[ ! -e "$old" ] && [ ! -e "$empty" ] && [ ! -e "$saved" ] || die 'Уже есть копия. Используйте status или restore.'
-if [ "$regular" = /system/fonts/Roboto-Regular.ttf ] && [ "$static" = /system/fonts/RobotoStatic-Regular.ttf ]; then
- [ -f "$static" ] || die 'Нет RobotoStatic-Regular.ttf'
-elif [ -f "$f" ] && [ "$regular" = "$d/$f" ] && [ "$static" = "$d/$f" ]; then
- echo 'Обнаружен пользовательский шрифт. Сохраните локальную копию перед заменой.'
+ [ "$1" = install ] && [ "$target" != "$hash" ] || die 'Этот шрифт уже установлен.'
+ switch=true
 else
- die 'Неизвестная конфигурация ссылок шрифтов'
+ [ ! -e "$record" ] && [ ! -e "$next" ] || die 'Проверьте данные отката.'
+ [ ! -e "$old" ] && [ ! -e "$empty" ] && [ ! -e "$saved" ] || die 'Уже есть копия. Используйте status или restore.'
+ if [ "$regular" = /system/fonts/Roboto-Regular.ttf ] && [ "$static" = /system/fonts/RobotoStatic-Regular.ttf ]; then
+  [ -f "$static" ] || die 'Нет RobotoStatic-Regular.ttf'
+ elif [ -f "$f" ] && [ "$regular" = "$d/$f" ] && [ "$static" = "$d/$f" ]; then
+  echo 'Обнаружен пользовательский шрифт. Сохраните локальную копию перед заменой.'
+ else
+  die 'Неизвестная конфигурация ссылок шрифтов'
+ fi
+ if [ -f "$f" ]; then
+  [ "$(stat -c '%u:%g' "$f")" = 1000:1000 ] && [ "$(label "$f")" = "$font_label" ] ||
+    die 'Select Default font in Theme Store before installation.'
+ fi
+ if [ "$1" = probe ]; then echo 'STATE=ready'; exit 0; fi
+ if [ "$1" = check ]; then
+  echo 'Проверки пройдены. TransSans VF можно установить.'
+  exit 0
+ fi
+ [ "$1" = install ] || die 'Неизвестная операция'
 fi
-if [ -f "$f" ]; then
- [ "$(stat -c '%u:%g' "$f")" = 1000:1000 ] && [ "$(label "$f")" = "$font_label" ] ||
-   die 'Select Default font in Theme Store before installation.'
-fi
-if [ "$1" = probe ]; then echo 'STATE=ready'; exit 0; fi
-if [ "$1" = check ]; then
- echo 'Проверки пройдены. TransSans VF можно установить.'
- exit 0
-fi
-[ "$1" = install ] || die 'Неизвестная операция'
 tmp=$(mktemp "$d/.transsans.XXXXXX") || die 'Не удалось создать временный файл'
 trap 'rm -f "$tmp"' EXIT
 send_font >"$tmp"
-[ "$(digest "$tmp")" = "$hash" ] || die 'Неверная контрольная сумма'
+[ "$(digest "$tmp")" = "$target" ] || die 'Неверная контрольная сумма'
 owner=1000:1000
 if [ -f "$f" ]; then
- [ "$(digest "$f")" != "$hash" ] || die 'TransSans уже установлен'
+ [ "$(digest "$f")" = "$current_hash" ] || die 'Шрифт изменился во время установки.'
  [ "$(stat -c '%u:%g' "$f")" = "$owner" ] || die 'Select Default font in Theme Store before installation.'
 fi
 chown "$owner" "$tmp"
 chmod 0644 "$tmp"
 restorecon "$tmp"
 [ "$(label "$tmp")" = "$font_label" ] || die 'Неверная метка SELinux'
-if [ -f "$f" ]; then
- [ "$(label "$tmp")" = "$(label "$f")" ] || die 'Различаются метки SELinux'
- ln "$f" "$old" || die 'Не удалось сохранить исходный файл'
+if [ "$switch" = true ]; then
+ [ -f "$f" ] && [ "$(digest "$f")" = "$hash" ] || die 'Активный шрифт изменился.'
 else
- (set -C; : > "$empty")
+ if [ -f "$f" ]; then
+  [ "$(label "$tmp")" = "$(label "$f")" ] || die 'Различаются метки SELinux'
+  ln "$f" "$old" || die 'Не удалось сохранить исходный файл'
+ else
+  (set -C; : > "$empty")
+ fi
+ (set -C; printf '%s\n' "$face" > "$saved") || die 'Ошибка сохранения current_typeface. Используйте restore.'
 fi
-(set -C; printf '%s\n' "$face" > "$saved") || die 'Ошибка сохранения current_typeface. Используйте restore.'
+if [ "$target" != "$stock_hash" ]; then
+ (set -C; printf '%s\n' "$target" > "$next") || die 'Проверьте данные отката.'
+fi
 sync
 mv -f "$tmp" "$f"
+if [ "$target" = "$stock_hash" ]; then
+ rm -f "$record" "$next"
+else
+ mv -f "$next" "$record"
+fi
 sync
-[ "$(digest "$f")" = "$hash" ] || die 'Ошибка проверки, используйте restore'
-echo 'TransSans записан. SHA-256 совпадает.'
+[ "$(digest "$f")" = "$target" ] || die 'Ошибка проверки, используйте restore'
+echo 'Шрифт записан. SHA-256 совпадает.'
 select_more

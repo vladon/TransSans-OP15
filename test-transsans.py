@@ -1,5 +1,6 @@
 """Run the device shell locally with temporary files and simulated Android commands."""
 
+import base64
 import hashlib
 from itertools import product
 from pathlib import Path
@@ -104,13 +105,15 @@ for props, web, start in product((mock, cn), (False, True), cases):
             src = ((root / "magisk/control.sh").read_text()
                    .replace("export PATH=/system/bin:/system/xbin", ":")
                    .replace("/data/", str(t) + "/data/")
+                   .replace("8022ad5aac9eed227b92ff8052ea90e351442f7348b505bc4f4312fb9ddde16c",
+                            hashlib.sha256(font).hexdigest())
                    .replace("/dev/.transsans_op15.lock", str(t / "lock")))
 
         def execute(mode, ok=True, properties=props):
             if web and mode == "check":
                 mode = "probe"
             r = run(
-                ["bash", "-s", mode],
+                ["bash", "-s", *mode.split()],
                 input=properties + src,
                 text=True,
                 cwd=d,
@@ -135,6 +138,19 @@ for props, web, start in product((mock, cn), (False, True), cases):
             (t / "lock").mkdir()
             execute("install", False)
             (t / "lock").rmdir()
+            if start == default:
+                payload.unlink()
+                assert "PAYLOAD=missing" in execute("probe")
+                execute("install", False)
+                (mod / "download.sh").write_text("printf 'synthetic test font' > " +
+                                                '"${0%/*}/webroot/TransSans-VF.ttf"')
+                execute("download", False, props.replace("echo 37", "echo 36"))
+                assert not payload.exists()
+                execute("download")
+                assert payload.read_bytes() == font and not f.exists()
+                assert "PAYLOAD=missing" not in execute("probe")
+                (mod / "download.sh").write_text("exit 1")
+                execute("download")
             payload.write_bytes(b"wrong")
             execute("install", False)
             assert not list(d.glob(".transsans*"))
@@ -160,6 +176,36 @@ for props, web, start in product((mock, cn), (False, True), cases):
                 execute("install")
             assert f.stat().st_ino == inode and face.read_text().strip() == more
             execute("check")
+        if web and start in (default, "other.font"):
+            custom = b"\0\1\0\0" + bytes(range(256)) * 2
+            token = hashlib.sha256(custom).hexdigest()
+
+            def upload():
+                execute(f"begin {token}")
+                execute(f"chunk {token} 1 YWJj", False)
+                for offset in (0, 300):
+                    chunk = base64.b64encode(custom[offset:offset+300]).decode()
+                    execute(f"chunk {token} {offset} {chunk}")
+
+            upload()
+            (mod / ".upload").write_bytes(b"changed")
+            execute(f"custom {token}", False)
+            assert f.read_bytes() == font
+            upload()
+            execute(f"custom {token}")
+            assert f.read_bytes() == custom and "FILE=custom" in execute("probe")
+            f.write_bytes(b"outside change")
+            execute("restore", False)
+            f.write_bytes(custom)
+            if start == default:
+                execute("install")
+                assert f.read_bytes() == font
+            else:
+                execute("restore")
+                assert f.read_bytes() == b"old"
+                upload()
+                execute(f"custom {token}")
+                assert f.read_bytes() == custom
         if web and start == default:
             saved = d / ".transsans-typeface"
             saved.write_bytes(b"")

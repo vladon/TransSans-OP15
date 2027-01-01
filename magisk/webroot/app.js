@@ -1,25 +1,83 @@
 "use strict";
 const el = (id) => document.getElementById(id);
 const modal = document.querySelector("dialog");
-let pending,
-  busy = false,
-  serial = 0;
-el("weight").oninput = (event) => {
-  el("value").value = event.target.value;
-  document.documentElement.style.setProperty("--weight", event.target.value);
+let lang = navigator.language.startsWith("ru") ? "ru" : "en";
+try {
+  lang = localStorage.getItem("transsans.lang") || lang;
+} catch {}
+const t = (ru, en) => (lang === "ru" ? ru : en);
+let busy = false,
+  serial = 0,
+  pending,
+  selected,
+  active = "",
+  state = "",
+  missing = true,
+  build = "";
+function localize() {
+  document.documentElement.lang = lang;
+  const labels = {
+    lang: t("EN", "RU"),
+    weightLabel: t("Насыщенность", "Weight"),
+    sample: t(
+      "Съешь ещё этих\nмягких булок",
+      "The quick brown fox\njumps over the lazy dog",
+    ),
+    hint: t("Только для предпросмотра", "Preview only"),
+    probe: t("Проверить", "Check"),
+    download: t("Скачать TransSans · 1,37 МБ", "Download TransSans · 1.37 MB"),
+    pick: t("Выбрать TTF", "Choose TTF"),
+    reset: t("Отменить выбор", "Cancel selection"),
+    restore: t("Восстановить исходный шрифт", "Restore original font"),
+    summary: t("Диагностика", "Diagnostics"),
+    footer: t(
+      "Перед удалением модуля восстановите исходный шрифт. Отключение в Magisk не отменяет замену в /data.",
+      "Restore the original font before removing the module. Disabling it in Magisk leaves the change in /data.",
+    ),
+    caution: t(
+      "Закройте Theme Store. Сохраните доступ к ADB и root для отката. После замены файла потребуется перезагрузка.",
+      "Close Theme Store. Keep root and ADB access for recovery. Reboot after changing the font.",
+    ),
+    confirm: t("Продолжить", "Continue"),
+    cancel: t("Отмена", "Cancel"),
+  };
+  for (const [id, label] of Object.entries(labels)) el(id).textContent = label;
+}
+el("weight").oninput = () => {
+  el("value").value = el("weight").value;
+  document.documentElement.style.setProperty("--weight", el("weight").value);
 };
-
-function execute(action) {
+function execute(command) {
   return new Promise((resolve, reject) => {
-    if (!["probe", "install", "repair", "restore"].includes(action))
-      throw Error("Недопустимое действие.");
+    // Only literal operations, digests, byte offsets and Base64 reach the root bridge.
+    if (
+      !/^(?:probe|download|install|repair|restore|(?:begin|discard|custom) [a-f0-9]{64}|chunk [a-f0-9]{64} [0-9]+ [A-Za-z0-9+/=]{1,65536})$/.test(
+        command,
+      )
+    )
+      throw Error("Invalid command");
     if (!window.ksu?.exec)
-      throw Error("Откройте модуль через KsuWebUIStandalone с доступом root.");
+      throw Error(
+        t(
+          "Откройте модуль через KsuWebUIStandalone с доступом root.",
+          "Open the module in KsuWebUIStandalone with root access.",
+        ),
+      );
     const key = "transsansCallback" + ++serial;
-    const timer = setTimeout(() => {
-      delete window[key];
-      reject(Error("Нет ответа. Проверьте состояние перед повтором."));
-    }, 45000);
+    const timer = setTimeout(
+      () => {
+        delete window[key];
+        reject(
+          Error(
+            t(
+              "Нет ответа. Проверьте состояние.",
+              "Timed out. Check the current state.",
+            ),
+          ),
+        );
+      },
+      command === "download" ? 165000 : 45000,
+    );
     window[key] = (code, out, err) => {
       clearTimeout(timer);
       delete window[key];
@@ -31,7 +89,7 @@ function execute(action) {
     };
     try {
       window.ksu.exec(
-        "/system/bin/sh /data/adb/modules/transsans_op15/control.sh " + action,
+        "/system/bin/sh /data/adb/modules/transsans_op15/control.sh " + command,
         "{}",
         key,
       );
@@ -42,85 +100,368 @@ function execute(action) {
     }
   });
 }
-
-const states = {
-  ready: ["Готово к установке", "Исходное состояние сохранится для отката."],
-  active: ["TransSans активен", "Обе ссылки OPlus и отметка More проверены."],
-  repair: [
-    "Проверьте More",
-    "TransSans уже установлен. Можно вернуть выделение More в настройках.",
-  ],
-};
-async function run(action) {
-  if (busy) return;
-  busy = true;
-  el("probe").disabled = true;
-  el("install").hidden = el("restore").hidden = true;
-  el("state").textContent = action === "probe" ? "Проверка…" : "Выполнение…";
-  el("note").textContent = el("log").textContent = el("build").textContent = "";
+function message(title, note = "") {
+  el("state").textContent = title;
+  el("note").textContent = note;
+}
+function lock(value) {
+  busy = value;
+  for (const id of [
+    "probe",
+    "lang",
+    "download",
+    "install",
+    "pick",
+    "reset",
+    "restore",
+  ])
+    el(id).disabled = value;
+}
+function clearSelection() {
+  if (selected) document.fonts.delete(selected.face);
+  selected = null;
+  el("preview").classList.remove("custom");
+  el("name").textContent = "TransSans VF";
+}
+function render() {
+  const custom = active === "custom";
+  const available = state === "ready" || state === "active";
+  el("platform").textContent = build.startsWith("PLK110_")
+    ? t("ColorOS 17 · эксперимент", "ColorOS 17 · experimental")
+    : build.startsWith("CPH2747_")
+      ? "OxygenOS 17"
+      : "Android 17";
+  el("preview").hidden = !selected && (missing || !state);
+  el("download").hidden = !available || !missing || !!selected;
+  el("pick").hidden = !available;
+  el("reset").hidden = !selected;
+  el("install").hidden =
+    !selected &&
+    state !== "repair" &&
+    (!available || missing || (state === "active" && !custom));
+  el("install").textContent = selected
+    ? t("Применить TTF", "Apply TTF")
+    : state === "repair"
+      ? t("Вернуть отметку More", "Repair More selection")
+      : t("Применить TransSans", "Apply TransSans");
+  if (selected)
+    message(
+      t("Предпросмотр TTF", "TTF preview"),
+      t(
+        "Проверьте буквы и цифры. Исходная копия для отката сохранится.",
+        "Check the letters and digits. Your original backup will be kept.",
+      ),
+    );
+  else if (state === "repair")
+    message(
+      t("Проверьте More", "Check More"),
+      t(
+        "Можно вернуть выделение More в настройках.",
+        "You can restore the More selection in Settings.",
+      ),
+    );
+  else if (state === "active")
+    message(
+      custom
+        ? t("Свой TTF активен", "Custom TTF active")
+        : t("TransSans активен", "TransSans active"),
+      custom
+        ? t(
+            "Исходная копия сохранена. Можно выбрать другой TTF или TransSans.",
+            "Original backup retained. Choose another TTF or switch to TransSans.",
+          )
+        : t(
+            "Обе ссылки OPlus и отметка More проверены.",
+            "Both OPlus links and the More selection were verified.",
+          ),
+    );
+  else if (state === "ready" && missing)
+    message(
+      t("Выберите шрифт", "Choose a font"),
+      t(
+        "Скачайте фрагмент OTA TECNO с сервера Google или выберите свой TTF. Шрифт изменится только после подтверждения.",
+        "Download a TECNO OTA fragment from Google or choose a local TTF. Your font changes only after confirmation.",
+      ),
+    );
+  else if (state === "ready")
+    message(
+      t("Готово к установке", "Ready to install"),
+      t(
+        "Исходное состояние сохранится для отката.",
+        "Your original font settings will be saved.",
+      ),
+    );
+}
+// Keep raw shell output available in Diagnostics.
+function englishReason(line) {
+  const reasons = [
+    [
+      /Другой режим|Другая платформа|Неизвестная ветка|Требуется OnePlus/,
+      "Unsupported device or firmware.",
+    ],
+    [/Для PLK110/, "PLK110 requires ColorOS 17.0.2.301(CN01) C.86."],
+    [/доступ root|Нет root/, "Grant KsuWebUI root access in Magisk."],
+    [
+      /основной|загрузки/,
+      "Wait for boot to finish and switch to the primary user.",
+    ],
+    [
+      /Нужны curl/,
+      "Install Magisk BusyBox and check system curl, or import the verified TTF at module installation.",
+    ],
+    [
+      /OTA|XZ|извлечения/,
+      "The OTA fragment or font could not be verified. See Diagnostics.",
+    ],
+    [/уже установлен/, "This font is already installed."],
+    [
+      /Активный файл|Активный шрифт|изменился/,
+      "The active font or setting changed. Check it before proceeding.",
+    ],
+    [/Модуль отключён/, "Enable the module and reboot before continuing."],
+    [/взять блокировку/, "Another operation may be in progress."],
+    [
+      /Системные шрифты|Модуль шрифтов/,
+      "Check for conflicting font modules and reboot.",
+    ],
+    [
+      /ссылок шрифтов|старый файл/,
+      "Select the default font, close Theme Store and check again.",
+    ],
+    [
+      /ссылки не переключены/,
+      "Font links have not switched yet. Check the status after reboot.",
+    ],
+    [
+      /Откат|откат|копии|копия|копию/,
+      "Check the rollback data and font status before continuing.",
+    ],
+    [
+      /права|SELinux|метка шрифта/,
+      "Check font permissions and SELinux labels.",
+    ],
+    [
+      /More|current_typeface/,
+      "Check the More selection and current_typeface before rebooting.",
+    ],
+  ];
+  return (
+    reasons.find(([pattern]) => pattern.test(line))?.[1] ||
+    "Check font status and diagnostics before continuing."
+  );
+}
+function failure(result) {
+  el("log").textContent = result.log;
+  const reason = result.log.split("\n").pop();
+  if (lang === "en" && /[а-я]/i.test(reason))
+    return Error(englishReason(reason));
+  return Error(
+    reason
+      ? reason
+      : t(
+          "Проверьте диагностику и доступ root.",
+          "Check compatibility, root access and diagnostics.",
+        ),
+  );
+}
+async function probe() {
+  const result = await execute("probe");
+  const lines = result.out.split(/\r?\n/);
+  const field = (k) =>
+    lines.find((l) => l.startsWith(k + "="))?.slice(k.length + 1) || "";
+  build = field("BUILD");
+  el("build").textContent = build;
+  active = field("FILE");
+  missing = field("PAYLOAD") === "missing";
+  el("restore").hidden = field("BACKUP") !== "available";
+  state = result.ok ? field("STATE") : "";
+  el("log").textContent = result.log;
+  render();
+  if (!state) throw failure(result);
+}
+async function choose(file) {
+  if (!file || busy) return;
+  lock(true);
   try {
-    const result = await execute(action);
-    el("log").textContent = result.log;
-    if (action !== "probe") {
-      if (!result.ok) throw Error(result.log || "Проверьте доступ root.");
-      el("state").textContent = "Готово";
-      el("note").textContent =
-        action === "repair"
-          ? "Метка More восстановлена. Откройте настройки шрифта заново."
-          : "Перезагрузите телефон вручную, затем нажмите «Проверить».";
-      return;
+    if (!/\.ttf$/i.test(file.name) || file.size < 256 || file.size > 16777216)
+      throw Error(t("Выберите TTF до 16 МиБ.", "Choose a TTF up to 16 MiB."));
+    const buffer = await file.arrayBuffer();
+    const view = new DataView(buffer);
+    const count = view.getUint16(4),
+      tags = new Set();
+    const bad = t(
+      "Нужен корректный TrueType с контурами glyf.",
+      "Choose a valid TrueType font with glyf outlines.",
+    );
+    if (view.getUint32(0) !== 65536 || 12 + 16 * count > buffer.byteLength)
+      throw Error(bad);
+    for (let i = 12; i < 12 + 16 * count; i += 16) {
+      if (view.getUint32(i + 8) + view.getUint32(i + 12) > buffer.byteLength)
+        throw Error(bad);
+      tags.add(String.fromCharCode(...new Uint8Array(buffer, i, 4)));
     }
-    const lines = result.out.split(/\r?\n/);
-    el("build").textContent =
-      lines.find((s) => s.startsWith("BUILD="))?.slice(6) || "";
-    const build = el("build").textContent;
-    el("platform").textContent = build.startsWith("PLK110_")
-      ? "ColorOS 17 · эксперимент"
-      : build.startsWith("CPH2747_") ? "OxygenOS 17" : "Android 17";
-    el("restore").hidden = !lines.includes("BACKUP=available");
-    const state = Object.keys(states).find((s) => lines.includes("STATE=" + s));
-    if (!result.ok || !state) {
-      const reason = result.log.split("\n").pop();
-      throw Error(reason || "Проверьте доступ root и журнал.");
-    }
-    [el("state").textContent, el("note").textContent] = states[state];
-    el("install").hidden = state === "active";
-    el("install").textContent =
-      state === "repair" ? "Вернуть отметку More" : "Применить TransSans";
-    el("install").onclick = () => ask(state);
+    if (
+      !["head", "cmap", "glyf", "loca", "maxp", "hhea", "hmtx", "name"].every(
+        (k) => tags.has(k),
+      )
+    )
+      throw Error(bad);
+    const face = new FontFace("Selected", buffer, { weight: "100 900" });
+    await face.load().catch(() => {
+      throw Error(bad);
+    });
+    const hash = Array.from(
+      new Uint8Array(await crypto.subtle.digest("SHA-256", buffer)),
+      (n) => n.toString(16).padStart(2, "0"),
+    ).join("");
+    clearSelection();
+    selected = { face, hash, name: file.name, bytes: new Uint8Array(buffer) };
+    document.fonts.add(face);
+    el("name").textContent = file.name;
+    el("preview").classList.add("custom");
+    render();
+    window.scrollTo(0, 0);
   } catch (error) {
-    el("state").textContent = "Нужна проверка";
+    clearSelection();
+    render();
     el("note").textContent = error.message;
-    el("log").textContent ||= error.message;
   } finally {
-    busy = el("probe").disabled = false;
+    lock(false);
   }
 }
-function ask(mode) {
-  pending = mode;
+async function upload() {
+  const { hash, bytes } = selected;
+  async function send(cmd) {
+    const result = await execute(cmd);
+    if (!result.ok) throw failure(result);
+  }
+  await send("begin " + hash);
+  try {
+    for (let offset = 0; offset < bytes.length; offset += 49152) {
+      const data = btoa(
+        String.fromCharCode(...bytes.subarray(offset, offset + 49152)),
+      );
+      el("note").textContent = Math.floor((100 * offset) / bytes.length) + "%";
+      await send("chunk " + hash + " " + offset + " " + data);
+    }
+    await send("custom " + hash);
+  } catch (error) {
+    await execute("discard " + hash).catch(() => {});
+    throw error;
+  }
+}
+async function run(action) {
+  if (busy) return;
+  lock(true);
+  message(t("Проверка…", "Checking…"));
+  try {
+    if (action === "download") {
+      message(
+        t("Загрузка TransSans…", "Downloading TransSans…"),
+        t(
+          "До трёх попыток при сбое сети. Оставьте WebUI открытым.",
+          "Up to three attempts on network errors. Keep WebUI open.",
+        ),
+      );
+      // Some KsuWebUI versions block rendering inside exec.
+      await new Promise((resolve) =>
+        requestAnimationFrame(() => requestAnimationFrame(resolve)),
+      );
+      const result = await execute("download");
+      if (!result.ok) throw failure(result);
+      action = "probe";
+    }
+    if (action === "probe") {
+      clearSelection();
+      state = "";
+      render();
+      await probe();
+      return;
+    }
+    message(t("Выполнение…", "Working…"));
+    if (action === "custom") await upload();
+    else {
+      const result = await execute(action);
+      if (!result.ok) throw failure(result);
+      el("log").textContent = result.log;
+    }
+    clearSelection();
+    state = "";
+    render();
+    el("restore").hidden = true;
+    message(
+      t("Готово", "Done"),
+      action === "repair"
+        ? t("Откройте настройки шрифта заново.", "Reopen Font settings.")
+        : t(
+            "Перезагрузите телефон вручную, затем нажмите «Проверить».",
+            "Reboot the phone, then tap Check.",
+          ),
+    );
+  } catch (error) {
+    if (action !== "download") {
+      state = "";
+      clearSelection();
+      render();
+    }
+    message(t("Нужна проверка", "Check required"), error.message);
+  } finally {
+    lock(false);
+  }
+}
+function ask(action) {
+  pending = action;
   el("title").textContent =
-    mode === "restore"
-      ? "Вернуть исходный шрифт?"
-      : el("install").textContent + "?";
+    (action === "restore" ? el("restore") : el("install")).textContent + "?";
   el("warning").textContent = {
-    ready: "Будет записан Customized-Regular.ttf и выбрана отметка More.",
-    repair: "Изменится только отметка More.",
-    restore:
-      "Будет использована общая с ADB резервная копия. Если исходного файла не было, TransSans будет удалён.",
-  }[mode];
+    install: t(
+      "Будет записан TransSans VF и выбрана отметка More.",
+      "Apply TransSans VF and select More.",
+    ),
+    repair: t(
+      "Изменится только отметка More.",
+      "Only the More selection will change.",
+    ),
+    restore: t(
+      "Вернётся исходный шрифт из общей с ADB резервной копии.",
+      "Restore the original font using the backup shared with ADB.",
+    ),
+    custom:
+      t(
+        "Используйте только доверенные шрифты. Повреждённый файл может помешать загрузке телефона. ",
+        "Use only trusted fonts. A damaged font may prevent the phone from booting. ",
+      ) + (selected?.name || ""),
+  }[action];
   modal.showModal();
 }
+el("lang").onclick = () => {
+  lang = t("en", "ru");
+  try {
+    localStorage.setItem("transsans.lang", lang);
+  } catch {}
+  localize();
+  if (selected) render();
+  else run("probe");
+};
+el("pick").onclick = () => el("file").click();
+el("file").onchange = (e) => {
+  const file = e.target.files[0];
+  e.target.value = "";
+  choose(file);
+};
+el("reset").onclick = () => {
+  clearSelection();
+  render();
+};
+el("install").onclick = () =>
+  ask(selected ? "custom" : state === "repair" ? "repair" : "install");
+el("restore").onclick = () => ask("restore");
 el("cancel").onclick = () => modal.close();
 el("confirm").onclick = () => {
   modal.close();
-  run(
-    pending === "restore"
-      ? "restore"
-      : pending === "repair"
-        ? "repair"
-        : "install",
-  );
+  run(pending);
 };
-el("restore").onclick = () => ask("restore");
+el("download").onclick = () => run("download");
 el("probe").onclick = () => run("probe");
+localize();
 run("probe");

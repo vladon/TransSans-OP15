@@ -13,12 +13,18 @@
   <link rel="stylesheet" href="style.css" />
   <script src="app.js" defer></script>
   <main>
-    <header><b>OnePlus 15</b><span id="platform">Android 17</span></header>
-    <section>
-      <h1>TransSans VF</h1>
+    <header>
+      <b>OnePlus 15</b><span id="platform">Android 17</span
+      ><button id="lang" type="button">EN</button>
+    </header>
+    <section id="preview" hidden>
+      <h1 id="name">TransSans VF</h1>
       <div id="sample">Съешь ещё этих<br />мягких булок</div>
       <div id="digits">0123456789 · ₽ &amp; Aa</div>
-      <label for="weight">Насыщенность <output id="value">400</output></label>
+      <label for="weight"
+        ><span id="weightLabel">Насыщенность</span>
+        <output id="value">400</output></label
+      >
       <input
         type="range"
         min="100"
@@ -27,7 +33,7 @@
         value="400"
         id="weight"
       />
-      <small>Только для предпросмотра</small>
+      <small id="hint">Только для предпросмотра</small>
     </section>
     <article>
       <div class="line">
@@ -36,21 +42,32 @@
       </div>
       <p id="build"></p>
       <p id="note"></p>
+      <button hidden id="download" class="primary">
+        Скачать TransSans · 1,37 МБ
+      </button>
       <button hidden id="install" class="primary">Применить TransSans</button>
+      <input
+        id="file"
+        type="file"
+        accept=".ttf,font/ttf,application/x-font-ttf"
+        hidden
+      />
+      <button hidden id="pick">Выбрать TTF</button>
+      <button hidden id="reset">Отменить выбор</button>
       <button hidden id="restore">Восстановить исходный шрифт</button>
       <details>
-        <summary>Диагностика</summary>
+        <summary id="summary">Диагностика</summary>
         <pre id="log"></pre>
       </details>
     </article>
-    <footer>
+    <footer id="footer">
       Перед удалением модуля восстановите исходный шрифт. Отключение в Magisk не
       отменяет замену в /data.
     </footer>
     <dialog aria-labelledby="title">
       <h2 id="title"></h2>
       <p id="warning"></p>
-      <p>
+      <p id="caution">
         Закройте Theme Store. Сохраните доступ к ADB и root для отката. После
         замены файла потребуется перезагрузка.
       </p>

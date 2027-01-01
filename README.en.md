@@ -2,13 +2,13 @@
 
 [Русский](README.md) · [OxygenOS 17 research](RESEARCH.en.md) · [Font source and verification](SOURCE.md)
 
-Install TransSans VF 1.04 with root using **Magisk WebUI** or **USB ADB**. Both methods use the OPlus custom font directory and leave the region and system partitions unchanged.
+Install **TransSans VF 1.04 or your own TTF** on a rooted OnePlus 15 from Magisk WebUI. No computer or region change is needed. USB ADB remains available for TransSans. Both methods use the OPlus custom font directory and leave system partitions unchanged.
 
 **Can I do this without root?** We found no supported way to install an arbitrary system-wide TTF on the tested build without root. The [research report](RESEARCH.en.md) explains how Theme Store applies HomeRun, why Settings can highlight Roboto, and what we learned about zFont, QR previews, Shizuku and overlays.
 
-**Discussion** · [XDA Forums in English](https://xdaforums.com/t/root-transsans-vf-from-tecno-pova-7-for-oneplus-15-oxygenos-17.4816061/) · [4PDA in Russian](https://4pda.to/forum/index.php?showtopic=1115315&st=1840#entry146757164)
+**Discussion** · [XDA Forums in English](https://xdaforums.com/t/root-transsans-vf-from-tecno-pova-7-for-oneplus-15-oxygenos-17-coloros-17.4816061/) · [4PDA in Russian](https://4pda.to/forum/index.php?showtopic=1115315&st=1840#entry146757164)
 
-[Download Magisk ZIP v0.1.2](https://github.com/vladon/TransSans-OP15/releases/download/v0.1.2/TransSans-OP15-Magisk-v0.1.2.zip) · [Prepare the TTF and install](#magisk-and-webui) · [Install via ADB](#usb-adb)
+[Download Magisk ZIP v0.2.0](https://github.com/vladon/TransSans-OP15/releases/download/v0.2.0/TransSans-OP15-Magisk-v0.2.0.zip) · [Install v0.2.0 on your phone](#magisk-and-webui) · [Install via ADB](#usb-adb)
 
 ## Screenshots
 
@@ -22,43 +22,33 @@ Compare the **Display & brightness** heading and the text under **Adaptive tone*
 
 Both methods require root, Android 17 (API 37) and the primary user (0). No region change is required.
 
-**OxygenOS 17** — CPH2747 / OP611FL1. We verified the v0.1.1 → v0.1.2 upgrade on a OnePlus 15 running 17.0.2.301(EX01). Other EX01 / 11.C builds must pass the same device, SELinux, Roboto and XML checks.
+**OxygenOS 17** — CPH2747 / OP611FL1. We tested a clean TransSans installation on 17.0.2.301(EX01). Other EX01 / 11.C builds must pass the same device, SELinux, Roboto and XML checks.
 
-**Experimental in v0.1.2 · ColorOS 17** — PLK110 / OP60FFL1 only, build `PLK110_17.0.2.301(CN01)`, OTA `PLK110_11.C.86_1860_202611250553`. We compared the CN01 OTA with EX01 and ran offline tests. Installation and rollback on a physical PLK110 remain unverified.
+**Experimental since v0.1.2 · ColorOS 17** — PLK110 / OP60FFL1 only, build `PLK110_17.0.2.301(CN01)`, OTA `PLK110_11.C.86_1860_202611250553`. We compared the CN01 OTA with EX01 and ran offline tests. Installation and rollback on a physical PLK110 remain unverified.
 
-Before applying the font, run **Проверить** in WebUI or `bash TransSans-ADB.sh check`. If the font links are unexpected, select Roboto in Settings if available and check again. Stop if the check fails. After an unsupported OTA, you can still restore an existing backup using the installed module or ADB.
+Before applying the font, tap **Check** in WebUI or `bash TransSans-ADB.sh check`. If the font links are unexpected, select Roboto in Settings if available and check again. Stop if the check fails. After an unsupported OTA, you can still restore an existing backup using the installed module or ADB.
 
 **Back up first.** There is no boot-loop recovery mechanism. Rollback depends on working ADB, root and access to /data. Disabling Magisk modules does not revert the change.
 
 ## Magisk and WebUI
 
-[Download module v0.1.2](https://github.com/vladon/TransSans-OP15/releases/download/v0.1.2/TransSans-OP15-Magisk-v0.1.2.zip) · [Release and SHA-256](https://github.com/vladon/TransSans-OP15/releases/tag/v0.1.2) · [Build and test guide](magisk/README.en.md)
+[Release and SHA-256](https://github.com/vladon/TransSans-OP15/releases/tag/v0.2.0) · [Build and tests](magisk/README.en.md)
 
-**The ZIP excludes the font.** If you already installed TransSans VF using this project's ADB script or an earlier module, the installer can reuse the verified copy on your phone. For a fresh install, prepare the font on macOS or Linux with Python 3.9+, lzma and curl.
+1. Install [KsuWebUIStandalone](https://github.com/KOWX712/KsuWebUIStandalone/releases). In Magisk, choose **Modules → Install from storage**, select `TransSans-OP15-Magisk-v0.2.0.zip` and reboot. Installing the ZIP leaves the active font unchanged.
+2. Tap **Action** on the module card. Grant KsuWebUI root access in Magisk. The interface follows the device language (Russian or English, with English as the fallback). Tap **RU** or **EN** to switch. If you use a Theme Store font, select Default font and close the store before continuing.
+3. Choose one of the two options below. Check the preview. The weight slider affects only the sample. Static fonts may show just one weight.
+4. Tap **Apply TransSans** or **Apply TTF**, then **Continue**. After a successful write, reboot, open WebUI and tap **Check**. Verify **More** in Font settings.
+5. To undo, tap **Restore original font**, confirm, reboot and verify the result before uninstalling. WebUI and ADB share one backup. Run them separately.
 
-```bash
-git clone https://github.com/vladon/TransSans-OP15.git
-cd TransSans-OP15
-python3 download-font.py
-```
+**Download TransSans** retrieves a 1.37 MB [TECNO OTA fragment](SOURCE.md) from Google over HTTPS using Android curl and Magisk BusyBox. Keep WebUI open. Transient errors trigger up to two retries after 2 and 4 seconds. The module checks SHA-256 before unpacking and again before saving the font. It never flashes firmware. The ZIP contains no font. If a verified copy is active, available in the previous module or saved as `/sdcard/Download/TransSans-VF.ttf`, the installer reuses it.
 
-Copy `TransSans-VF.ttf` to the primary user's internal storage in `Download` via USB or run `adb push TransSans-VF.ttf /sdcard/Download/`. The installer stops if it cannot find a file matching the [expected SHA-256](SOURCE.md).
+**Choose TTF** opens the Android file picker. Select a trusted TrueType file up to 16 MiB with TrueType outlines (glyf). Collections, WOFF and CFF fonts are unsupported. The file stays on the phone. The preview and checksum checks cannot guarantee Android will render it correctly. A bad font can prevent booting. Switching fonts keeps the original backup. Restore returns to the state before your first installation.
 
-1. Install [KsuWebUIStandalone](https://github.com/KOWX712/KsuWebUIStandalone/releases) and grant KsuWebUI root access in Magisk. You can keep using Magisk without installing KernelSU.
-2. In Magisk, select **Modules → Install from storage** and choose `TransSans-OP15-Magisk-v0.1.2.zip`. Reboot. Installing the ZIP leaves your current font in place.
-3. Tap **Action** on the module card. The WebUI is in Russian. If you see **TransSans активен** (TransSans is active), you're done. The weight slider only changes the preview.
-4. If using a Theme Store font, select Default font and close the store. Tap **Применить TransSans** (Apply) → **Продолжить** (Continue). Once the write succeeds, reboot manually, reopen the WebUI and tap **Проверить** (Check).
-5. To roll back, tap **Восстановить исходный шрифт** (Restore original font) → **Продолжить**, reboot and verify the result before removing the module. WebUI and ADB share the same backup. Run one at a time.
-
-| Ready to apply | Active after reboot | Diagnostics and weight 700 |
+| Font source | TransSans at 700 | Local TTF preview |
 |:---:|:---:|:---:|
-| ![Apply TransSans](screenshots/webui-ready.png) | ![TransSans active](screenshots/webui-active.png) | ![Font links, marker and backup](screenshots/webui-diagnostics.png) |
+| ![Font source](screenshots/en-start.png) | ![TransSans at 700](screenshots/en-ready.png) | ![Local TTF preview](screenshots/en-selected.png) |
 
-**Device test.** The local v0.1.0 build completed a TransSans → Roboto → TransSans cycle with two reboots on Magisk Alpha 31100 and KsuWebUI 1.0 (48). Both OPlus links returned to stock and then switched to `Customized-Regular.ttf`. We verified the system text, More selection and WebUI after unlocking.
-
-**Verified v0.1.1 font import on a OnePlus 15** (CPH2747, OxygenOS 17.0.2.301 EX01). During an upgrade from v0.1.0 using the public GitHub ZIP, the installer copied the active font from `/data/format_unclear/font/Customized-Regular.ttf`. The copy matched the original TransSans VF byte for byte. After rebooting, we verified both OPlus links, the **More** selection and the WebUI preview at weights 400 and 700. The rollback data remained intact. We tested imports from the previous module and the Download folder only in offline tests.
-
-**Verified upgrade from v0.1.1 to v0.1.2 on a OnePlus 15** (CPH2747, OxygenOS 17.0.2.301(EX01)). We installed the public Magisk ZIP from GitHub over v0.1.1. After rebooting, TransSans remained active, both OPlus links pointed to `Customized-Regular.ttf`, and **More** stayed selected. The WebUI preview worked at weights 400 and 700. SHA-256 checks confirmed that the font and rollback files were unchanged. We did not repeat the full rollback and reinstall cycle on v0.1.2.
+**What we tested on a OnePlus 15 CPH2747 running OxygenOS 17.0.2.301(EX01).** On a development build of v0.2.0 we restored Roboto, removed v0.1.2, installed without a TTF, downloaded TransSans in WebUI and applied it. After reboot we verified both OPlus links, the More selection and rollback data. We tested the bilingual UI, Android picker and byte-for-byte TTF transfer on the phone using an isolated directory. We did not boot with a third-party TTF. Automatic retries were tested with simulated network failures.
 
 ## USB ADB
 

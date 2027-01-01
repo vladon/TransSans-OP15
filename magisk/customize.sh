@@ -26,8 +26,10 @@ if [ ! -f "$dest" ]; then
   done
 fi
 actual=$(sha256sum "$dest" 2>/dev/null) || actual=""
-[ "${actual%% *}" = "$font_hash" ] ||
-  abort "Place verified TransSans-VF.ttf in /sdcard/Download/ and retry. See github.com/vladon/TransSans-OP15"
+if [ "${actual%% *}" != "$font_hash" ]; then
+  rm -f "$dest" || abort "Failed to discard invalid font"
+  ui_print "Download TransSans VF in WebUI after reboot (1.37 MB)."
+fi
 set_perm_recursive "$MODPATH" 0 0 0755 0644
 set_perm "$MODPATH/action.sh" 0 0 0755
 ui_print "TransSans: no changes to your active font."

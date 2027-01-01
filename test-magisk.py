@@ -31,7 +31,8 @@ with TemporaryDirectory() as tmp:
     copytree(root / "magisk", work / "magisk")
     for name in ("build-magisk.py", "device.sh"):
         copy2(root / name, work)
-    for file in (work / "device.sh", work / "magisk/customize.sh"):
+    for file in (work / "device.sh", work / "magisk/customize.sh",
+                 work / "magisk/control.sh", work / "magisk/download.sh"):
         file.write_text(file.read_text().replace(
             "8022ad5aac9eed227b92ff8052ea90e351442f7348b505bc4f4312fb9ddde16c",
             sha256(font).hexdigest(),
@@ -70,9 +71,10 @@ with TemporaryDirectory() as tmp:
                     assert not (target / "webroot/TransSans-VF.ttf").exists()
             result = run(["sh"], input=props + script, cwd=target, text=True, capture_output=True)
             ok = case not in ("missing", "invalid")
-            assert (result.returncode == 0) == ok, (case, result.stdout, result.stderr)
+            assert result.returncode == 0, (case, result.stdout, result.stderr)
             if ok:
                 assert (target / "webroot/TransSans-VF.ttf").read_bytes() == font
             else:
-                assert "Place verified" in result.stdout
+                assert "Download TransSans VF in WebUI" in result.stdout
+                assert not (target / "webroot/TransSans-VF.ttf").exists()
             print("PASS", case)

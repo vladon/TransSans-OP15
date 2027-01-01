@@ -1,6 +1,9 @@
 """Offline tests. Use only synthetic data, even when a real TTF exists locally."""
 
+import hashlib
+import lzma
 import runpy
+import subprocess
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest import TestCase, main
@@ -30,6 +33,56 @@ class DownloadTests(TestCase):
                 with self.assertRaises(ValueError):
                     api["main"]()
                 self.assertEqual(path.read_bytes(), b"existing")
+
+    def test_phone_download(self):
+        # The real shell pipeline, with a synthetic XZ extent and no network.
+        module = Path(__file__).resolve().parent / "magisk"
+        script = (module / "download.sh").read_text()
+        for value in (api["FONT_SHA"], api["OP_SHA"], api["URL"],
+                      str(api["SIZE"]), f'{api["START"]}-{api["START"] + api["SIZE"] - 1}'):
+            self.assertIn(value, script)
+        block = b"\x32abc\x03\x00\x50hello".rjust(4096, b"\0")
+        expected = b"abcabcabchello" * 52
+        image = bytes(441 * 4096) + block * 52 + bytes(19 * 4096)
+        part = lzma.compress(image)
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "webroot").mkdir()
+            (root / "cluster.awk").write_bytes((module / "cluster.awk").read_bytes())
+            (root / "part.xz").write_bytes(part)
+            # Delegate the BusyBox applets to host tools.
+            bb = root / "busybox"
+            bb.write_text('#!/bin/sh\nexec "$@"\n')
+            bb.chmod(0o700)
+            script = (script.replace("/data/adb/magisk/busybox", '"$mod/busybox"')
+                      .replace(str(api["SIZE"]), str(len(part)))
+                      .replace("327740", str(len(expected)))
+                      .replace(api["OP_SHA"], hashlib.sha256(part).hexdigest())
+                      .replace(api["FONT_SHA"], hashlib.sha256(expected).hexdigest()))
+            dest = root / "webroot/TransSans-VF.ttf"
+            dest.write_bytes(b"keep")
+            for mode in ("network", "timeout", "full", "short", "corrupt", "bad-font", "retry", "valid"):
+                fake = {
+                    "network": "return 1",
+                    "timeout": "return 28",
+                    "retry": 'if [ "$attempt" -lt 3 ]; then return 7; fi; cp "$mod/part.xz" part; echo 206',
+                    "full": 'cp "$mod/part.xz" part; echo 200',
+                    "short": "echo x > part; echo 206",
+                    "corrupt": f"dd if=/dev/zero of=part bs={len(part)} count=1; echo 206",
+                }.get(mode, 'cp "$mod/part.xz" part; echo 206')
+                source = 'sleep() { :; }\ncurl() { echo "$attempt" >> "$mod/calls"; ' + fake + "; }\n" + script
+                if mode == "bad-font":
+                    source = source.replace(hashlib.sha256(expected).hexdigest(), "bad")
+                path = root / "download.sh"
+                path.write_text(source)
+                result = subprocess.run(["sh", str(path)], capture_output=True)
+                success = mode in ("valid", "retry")
+                self.assertEqual(result.returncode == 0, success, result.stderr)
+                self.assertEqual(dest.read_bytes(), expected if success else b"keep")
+                self.assertEqual((root / "calls").read_text().splitlines(),
+                                 ["1", "2", "3"] if mode in ("timeout", "retry") else ["1"])
+                (root / "calls").unlink()
+                self.assertFalse(list(root.glob(".ota.*")))
 
     def test_one_font_digest(self):
         for name in ("device.sh", "TransSans-ADB.sh"):
