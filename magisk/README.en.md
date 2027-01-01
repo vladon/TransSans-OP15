@@ -1,4 +1,4 @@
-# TransSans VF for Magisk · v0.2.1
+# TransSans VF for Magisk · v0.3.0
 
 [Installation and screenshots](../README.en.md#magisk-and-webui) · [Русский](README.md)
 
@@ -10,11 +10,17 @@ Both variants require root, Android 17 (API 37) and user 0.
 
 ## Installation and recovery
 
+**Download more fonts → Medeo Sans · 425 KB**. In v0.3.0 you can download Medeo Sans with Cyrillic support directly in WebUI. The module fetches just the selected TTF from [DNF’s official repository](https://github.com/DNFDEVS/medeo-font/tree/v1.1.0/fonts/MedeoSans/variable) and checks its [SHA-256](../SOURCE.md) before previewing it. The ZIP contains no fonts. Preview weights from 100 to 900. To install, tap **Apply TTF → Continue** and reboot after the write succeeds. **Cancel selection** returns to the active font preview.
+
+| Download Medeo Sans | Preview at weight 700 | After reboot |
+|:---:|:---:|:---:|
+| ![Download Medeo Sans](../screenshots/en-medeo-catalog.png) | ![Preview at weight 700](../screenshots/en-medeo-700.png) | ![After reboot](../screenshots/en-medeo.png) |
+
 **Download TransSans** retrieves a 1.37 MB [TECNO OTA fragment](../SOURCE.md) from Google over HTTPS using Android curl and Magisk BusyBox. Keep WebUI open. Transient errors trigger up to two retries after 2 and 4 seconds. The module checks SHA-256 before unpacking and again before saving the font. It never flashes firmware. The ZIP contains no font. If a verified copy is active, available in the previous module or saved as `/sdcard/Download/TransSans-VF.ttf`, the installer reuses it.
 
 **Choose TTF** opens the Android file picker. Select a trusted TrueType file up to 16 MiB with TrueType outlines (glyf). Collections, WOFF and CFF fonts are unsupported. The file stays on the phone. The preview and checksum checks cannot guarantee Android will render it correctly. A bad font can prevent booting. Switching fonts keeps the original backup. Restore returns to the state before your first installation.
 
-**Active font in v0.2.1.** When you reopen WebUI, the sample uses the installed TTF and displays its name from the font metadata. You can remove the original file from Downloads. If you select another TTF and cancel, the preview returns to the active font.
+**Active font.** When you reopen WebUI, the sample uses the installed TTF and displays its name from the font metadata. You can remove the original file from Downloads. If you select another TTF and cancel, the preview returns to the active font.
 
 | Font source | TransSans at weight 700 |
 |:---:|:---:|
@@ -26,6 +32,7 @@ Both variants require root, Android 17 (API 37) and user 0.
 
 **What we tested on a OnePlus 15 CPH2747 running OxygenOS 17.0.2.301(EX01)**
 
+- **Medeo Sans installation in v0.3.0.** We installed a test build over v0.2.1 in Magisk. Noto Serif stayed active. We downloaded Medeo Sans in WebUI, previewed it at weights 400 and 700, then applied it. After rebooting, we checked the system UI, the name and sample in WebUI, both OPlus links and the **More** selection. The installed TTF matched the original byte for byte. Rollback data remained intact. After narrowing the catalog to one font, we tested the download and preview again on the phone.
 - **Magisk upgrade to v0.2.1.** We used Magisk to install the v0.2.1 release ZIP from GitHub over a v0.2.1 test build. The custom font **Noto Serif remained active after reboot** without having to reapply it. We verified the font name and preview in both the English and Russian versions of WebUI. SHA-256 checksums for the font and rollback data remained unchanged.
 - **v0.2.0 from GitHub** — We used the Android picker to select a copy of the phone’s own `NotoSerif-Regular.ttf` and applied it in WebUI. After rebooting, we checked the system text visually, verified both OPlus links and confirmed that **More** was selected.
 - **v0.2.0 development build** — We restored Roboto, removed v0.1.2, installed the module without a TTF, then downloaded and applied TransSans in WebUI. After rebooting, we verified both OPlus links, the **More** selection and rollback data. Retry tests used simulated network failures.

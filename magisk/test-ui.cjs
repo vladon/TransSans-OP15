@@ -122,6 +122,40 @@ const directory = require("node:path").resolve(process.argv[2]);
     assert(await page.isVisible("#install"));
     assert(await page.isHidden("#download"));
     console.log("PASS download, retry and preview");
+    // A valid but unexpected font must fail before preview or installation.
+    const catalogTest = async (id, data) => {
+      const parts = [];
+      for (let i = 0; i < data.length; i += 196608)
+        parts.push(data.subarray(i, i + 196608).toString("base64"));
+      await page.evaluate(({ id, parts, size }) => {
+        window.ksu.exec = (cmd, opts, key) => {
+          const [, , action, family, index] = cmd.split(" ");
+          if (action !== "catalog" || family !== id) throw Error(cmd);
+          window[key](0, size + "\n" + parts[index], "");
+        };
+      }, { id, parts, size: data.length });
+      await page.click("#fonts");
+      await page.click("#" + id);
+      await page.waitForSelector("#probe:enabled");
+    };
+    assert.deepEqual(await page.locator("#catalog button").allTextContents(), [
+      "Medeo Sans · 425 KB",
+    ]);
+    await catalogTest("sans", file.buffer);
+    assert.match(await page.textContent("#note"), /SHA-256/);
+    assert(await page.isHidden("#reset"));
+    if (process.argv[5]) {
+      const data = require("node:fs").readFileSync(
+        require("node:path").join(process.argv[5], "MedeoSans.ttf"),
+      );
+      await catalogTest("sans", data);
+      assert((await page.textContent("#name")).startsWith("Medeo Sans"));
+      await page.click("#install");
+      await page.click("#cancel");
+      await page.click("#reset");
+      assert.equal(await page.textContent("#name"), "TransSans VF");
+      console.log("PASS catalog preview and cancel Medeo Sans");
+    }
     // Use a real local TTF and emulate the Android root bridge, including
     // multi-chunk transfer, a stale receipt and no bundled TransSans file.
     const bytes = require("node:fs").readFileSync(

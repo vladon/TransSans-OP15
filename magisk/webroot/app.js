@@ -30,6 +30,11 @@ function localize() {
     pick: t("Выбрать TTF", "Choose TTF"),
     reset: t("Отменить выбор", "Cancel selection"),
     restore: t("Восстановить исходный шрифт", "Restore original font"),
+    fonts: t("Скачать другие шрифты", "Download more fonts"),
+    source: t(
+      "GitHub · DNFDEVS/medeo-font v1.1.0 · OFL 1.1. Нажмите для загрузки и предпросмотра. Установка после подтверждения.",
+      "GitHub · DNFDEVS/medeo-font v1.1.0 · OFL 1.1. Tap to download and preview. Confirm separately to install.",
+    ),
     summary: t("Диагностика", "Diagnostics"),
     footer: t(
       "Перед удалением модуля восстановите исходный шрифт. Отключение в Magisk не отменяет замену в /data.",
@@ -52,7 +57,7 @@ function execute(command) {
   return new Promise((resolve, reject) => {
     // Only literal operations, digests, byte offsets and Base64 reach the root bridge.
     if (
-      !/^(?:preview [a-f0-9]{64} [0-9]{1,2}|probe|download|install|repair|restore|(?:begin|discard|custom) [a-f0-9]{64}|chunk [a-f0-9]{64} [0-9]+ [A-Za-z0-9+/=]{1,65536})$/.test(
+      !/^(?:preview [a-f0-9]{64} [0-9]{1,2}|catalog sans [0-2]|probe|download|install|repair|restore|(?:begin|discard|custom) [a-f0-9]{64}|chunk [a-f0-9]{64} [0-9]+ [A-Za-z0-9+/=]{1,65536})$/.test(
         command,
       )
     )
@@ -77,7 +82,7 @@ function execute(command) {
           ),
         );
       },
-      command === "download" ? 165000 : 45000,
+      command === "download" || command.startsWith("catalog ") ? 165000 : 45000,
     );
     window[key] = (code, out, err) => {
       clearTimeout(timer);
@@ -113,6 +118,7 @@ function lock(value) {
     "download",
     "install",
     "pick",
+    ...Object.keys(catalog),
     "reset",
     "restore",
   ])
@@ -140,6 +146,7 @@ function render() {
       : "TransSans VF");
   el("preview").hidden = !selected && (!state || (custom ? !current : missing));
   el("download").hidden = !available || !missing || !!selected;
+  el("catalog").hidden = !available;
   el("pick").hidden = !available;
   el("reset").hidden = !selected;
   el("install").hidden =
@@ -326,13 +333,12 @@ function fontName(buffer) {
   }
   return "";
 }
-async function loadActive(hash) {
-  if (installed?.hash === hash) return;
+async function readFont(command, hash) {
   const chunkSize = 196608;
   let bytes;
   for (let offset = 0; !bytes || offset < bytes.length; offset += chunkSize) {
-    const result = await execute("preview " + hash + " " + offset / chunkSize);
-    if (!result.ok) throw Error("preview");
+    const result = await execute(command + " " + offset / chunkSize);
+    if (!result.ok) throw failure(result);
     const split = result.out.indexOf("\n");
     const size = Number(result.out.slice(0, split));
     if (split < 1 || !Number.isInteger(size) || size < 256 || size > 16777216)
@@ -348,8 +354,13 @@ async function loadActive(hash) {
       bytes[offset + i] = part.charCodeAt(i);
   }
   if ((await sha256(bytes.buffer)) !== hash) throw Error("SHA-256");
-  const name = fontName(bytes.buffer);
-  const face = new FontFace("Installed", bytes.buffer, { weight: "100 900" });
+  return bytes.buffer;
+}
+async function loadActive(hash) {
+  if (installed?.hash === hash) return;
+  const buffer = await readFont("preview " + hash, hash);
+  const name = fontName(buffer);
+  const face = new FontFace("Installed", buffer, { weight: "100 900" });
   await face.load();
   document.fonts.add(face);
   installed = { face, hash, name };
@@ -386,10 +397,27 @@ async function probe() {
   render();
   if (!state) throw failure(result);
 }
+const catalog = {
+  sans: "44818dcea11c2ca9216cda7728eb981a6afde84f0cb8d8d0e1dc5fa5f481634d",
+};
+for (const id of Object.keys(catalog)) el(id).onclick = () => choose(id);
+
 async function choose(file) {
   if (!file || busy) return;
   lock(true);
   try {
+    if (typeof file === "string") {
+      const id = file;
+      clearSelection();
+      render();
+      el("catalog").open = false;
+      message(t("Загрузка…", "Downloading…"), el(id).textContent);
+      await new Promise((resolve) =>
+        requestAnimationFrame(() => requestAnimationFrame(resolve)),
+      );
+      const data = await readFont("catalog " + id, catalog[id]);
+      file = new File([data], fontName(data) + ".ttf");
+    }
     if (!/\.ttf$/i.test(file.name) || file.size < 256 || file.size > 16777216)
       throw Error(t("Выберите TTF до 16 МиБ.", "Choose a TTF up to 16 MiB."));
     const buffer = await file.arrayBuffer();
@@ -427,7 +455,9 @@ async function choose(file) {
   } catch (error) {
     clearSelection();
     render();
-    el("note").textContent = error.message;
+    el("note").textContent = error.message === "SHA-256"
+      ? t("SHA-256 не совпадает. Шрифт отклонён.", "SHA-256 mismatch. Font rejected.")
+      : error.message;
   } finally {
     lock(false);
   }

@@ -6,7 +6,7 @@ export PATH=/system/bin:/system/xbin
 mod=/data/adb/modules/transsans_op15
 [ "$(id -u)" = 0 ] || { echo 'Предоставьте WebUI доступ root.'; exit 1; }
 case "${1:-}" in
-  probe|preview|download|install|repair|restore|begin|chunk|custom|discard) ;;
+  probe|preview|catalog|download|install|repair|restore|begin|chunk|custom|discard) ;;
   *) exit 2 ;;
 esac
 [ "$(am get-current-user)" = 0 ] && [ "$(getprop sys.boot_completed)" = 1 ] ||
@@ -30,13 +30,20 @@ if [ "$1" = preview ]; then
     fi
   done
   [ "$managed" = true ] || exit 1
+fi
+if [ "$1" = catalog ]; then
+  case "${2:-}" in sans) ;; *) exit 2 ;; esac
+  case "${3:-}" in 0|1|2) ;; *) exit 2 ;; esac
+  font="$mod/.catalog"
+fi
+send_part() {
   size=$(wc -c < "$font")
   [ "$size" -gt 0 ] && [ "$size" -le 16777216 ] || exit 1
   [ "$(( $3 * 196608 ))" -lt "$size" ] || exit 1
   echo "$size"
   dd if="$font" bs=196608 skip="$3" count=1 2>/dev/null | base64 | tr -d '\n'
-  exit 0
-fi
+}
+if [ "$1" = preview ]; then send_part "$@"; exit 0; fi
 if [ "$1" != probe ] && [ "$1" != restore ] && [ "$1" != discard ]; then
   [ ! -e "$mod/disable" ] && [ ! -e "$mod/remove" ] && [ ! -d /data/adb/modules_update/transsans_op15 ] ||
     { echo 'Модуль отключён или ожидает перезагрузки.'; exit 1; }
@@ -76,13 +83,20 @@ case "$1" in
     payload=$upload
     trap 'rm -f "$upload" "$upload.id"; rmdir "$lock"' EXIT ;;
   probe) valid_font || echo 'PAYLOAD=missing' ;;
-  download)
+  catalog|download)
     # Run the same read-only compatibility checks as the WebUI before networking.
     (
       set -- probe
       # shellcheck disable=SC1091
       . "$mod/device.sh"
-    ) || exit 1
+    ) >/dev/null || exit 1
+    if [ "$1" = catalog ]; then
+      if [ "$3" = 0 ]; then sh "$mod/download.sh" "$2"; fi
+      [ -f "$font" ] && [ ! -L "$font" ] || exit 1
+      send_part "$@"
+      if [ "$(( ($3 + 1) * 196608 ))" -ge "$size" ]; then rm -f "$font"; fi
+      exit 0
+    fi
     if valid_font; then echo 'TransSans VF уже загружен.'; exit 0; fi
     sh "$mod/download.sh"
     exit 0 ;;

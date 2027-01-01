@@ -23,3 +23,15 @@ The product operation starts 928990210 bytes after the payload data start. The c
 Run `python3 download-font.py` on the computer. To verify independently, use `shasum -a 256 TransSans-VF.ttf` on macOS or `sha256sum TransSans-VF.ttf` on Linux. No root or phone is required for this step.
 
 Font copyright as reported by the TTF: © 2025–2026 SHENZHEN TRANSSION HOLDINGS CO., LIMITED. All rights reserved. Use only where permitted. This independent project is not affiliated with TECNO, TRANSSION, OnePlus or Google.
+
+## Medeo · v0.3.0
+
+В разделе «Скачать другие шрифты» WebUI загружает только выбранный TTF из [репозитория авторов](https://github.com/DNFDEVS/medeo-font/tree/v1.1.0/fonts). Файлов Medeo в ZIP нет. Перед предпросмотром WebUI проверяет SHA-256. Для установки нужно отдельно подтвердить применение TTF.
+
+In **Download more fonts**, WebUI downloads only the selected TTF from the [upstream repository](https://github.com/DNFDEVS/medeo-font/tree/v1.1.0/fonts). The module ZIP contains no Medeo files. WebUI checks SHA-256 before previewing. Installation requires separate confirmation.
+
+[Medeo v1.1.0](https://github.com/DNFDEVS/medeo-font/releases/tag/v1.1.0) · [SIL Open Font License 1.1 and credits](https://github.com/DNFDEVS/medeo-font/blob/v1.1.0/OFL.txt)
+
+| Path under fonts/ | SHA-256 |
+|---|---|
+| `MedeoSans/variable/MedeoSans[opsz,wght].ttf` | `44818dcea11c2ca9216cda7728eb981a6afde84f0cb8d8d0e1dc5fa5f481634d` |

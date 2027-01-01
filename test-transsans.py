@@ -139,6 +139,18 @@ for props, web, start in product((mock, cn), (False, True), cases):
             execute("install", False)
             (t / "lock").rmdir()
             if start == default:
+                # Catalog data goes to the preview only, never the active TTF.
+                staging = mod / ".catalog"
+                (mod / "download.sh").write_text(
+                    'dd if=/dev/zero of="${0%/*}/.catalog" bs=425060 count=1 2>/dev/null')
+                for bad in ("catalog ../file 0", "catalog mono 0", "catalog serif 0", "catalog sans 3", "catalog sans 1"):
+                    execute(bad, False)
+                execute("catalog sans 0", False, props.replace("echo 37", "echo 36"))
+                assert not staging.exists()
+                for index, length in enumerate((196608, 196608, 31844)):
+                    size, encoded = execute(f"catalog sans {index}").split("\n", 1)
+                    assert int(size) == 425060 and base64.b64decode(encoded) == bytes(length)
+                assert not staging.exists() and not f.exists() and payload.read_bytes() == font
                 payload.unlink()
                 assert "PAYLOAD=missing" in execute("probe")
                 execute("install", False)
