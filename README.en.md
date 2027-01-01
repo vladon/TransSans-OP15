@@ -2,11 +2,13 @@
 
 [Русский](README.md) · [OxygenOS 17 research](RESEARCH.en.md) · [Font source and verification](SOURCE.md)
 
-Install TransSans VF 1.04 via USB ADB and root. This uses OxygenOS's custom font directory without changing the region, flashing partitions or installing a Magisk module. Script prompts are in Russian. Confirmation words are shown below.
+Install TransSans VF 1.04 with root using **Magisk WebUI** or **USB ADB**. Both methods use the OxygenOS custom font directory and leave the region and system partitions unchanged.
 
 **Can I do this without root?** We found no supported way to install an arbitrary system-wide TTF on the tested build without root. The [research report](RESEARCH.en.md) explains how Theme Store applies HomeRun, why Settings can highlight Roboto, and what we learned about zFont, QR previews, Shizuku and overlays.
 
 **Discussion** · [XDA Forums in English](https://xdaforums.com/t/root-transsans-vf-from-tecno-pova-7-for-oneplus-15-oxygenos-17.4816061/) · [4PDA in Russian](https://4pda.to/forum/index.php?showtopic=1115315&st=1840#entry146757164)
+
+[Download Magisk ZIP v0.1.1](https://github.com/vladon/TransSans-OP15/releases/download/v0.1.1/TransSans-OP15-Magisk-v0.1.1.zip) · [Prepare the TTF and install](#magisk-and-webui) · [Install via ADB](#usb-adb)
 
 ## Screenshots
 
@@ -16,9 +18,37 @@ Install TransSans VF 1.04 via USB ADB and root. This uses OxygenOS's custom font
 
 Compare the **Display & brightness** heading and the text under **Adaptive tone** on a OnePlus 15 running OxygenOS 17. Click an image to see it at full size.
 
-Test device: CPH2747 / OP611FL1 running OxygenOS 17.0.2.301(EX01), Android 17, user 0. The original installer was tested on this phone. This public version takes an external font. Other builds in the same EX01 / 11.C family must pass the device, SELinux, stock font and XML checks. Other models are unsupported.
+Tested on CPH2747 / OP611FL1 running OxygenOS 17.0.2.301(EX01), Android 17, user 0. The original installer was tested on this phone. This public version takes an external font. Other builds in the same EX01 / 11.C family must pass the device, SELinux, stock font and XML checks. Other models are unsupported.
 
 **Back up first.** There is no boot-loop recovery mechanism. Rollback depends on working ADB, root and access to /data. Disabling Magisk modules does not revert the change.
+
+## Magisk and WebUI
+
+[Download module v0.1.1](https://github.com/vladon/TransSans-OP15/releases/download/v0.1.1/TransSans-OP15-Magisk-v0.1.1.zip) · [Release and SHA-256](https://github.com/vladon/TransSans-OP15/releases/tag/v0.1.1) · [Build and test guide](magisk/README.en.md)
+
+**The ZIP excludes the font.** If you already installed TransSans VF using this project's ADB script or an earlier module, the installer can reuse the verified copy on your phone. For a fresh install, prepare the font on macOS or Linux with Python 3.9+, lzma and curl.
+
+```bash
+git clone https://github.com/vladon/TransSans-OP15.git
+cd TransSans-OP15
+python3 download-font.py
+```
+
+Copy `TransSans-VF.ttf` to the primary user's internal storage in `Download` via USB or run `adb push TransSans-VF.ttf /sdcard/Download/`. The installer stops if it cannot find a file matching the [expected SHA-256](SOURCE.md).
+
+1. Install [KsuWebUIStandalone](https://github.com/KOWX712/KsuWebUIStandalone/releases) and grant KsuWebUI root access in Magisk. You can keep using Magisk without installing KernelSU.
+2. In Magisk, select **Modules → Install from storage** and choose `TransSans-OP15-Magisk-v0.1.1.zip`. Reboot. Installing the ZIP leaves your current font in place.
+3. Tap **Action** on the module card. The WebUI is in Russian. If you see **TransSans активен** (TransSans is active), you're done. The weight slider only changes the preview.
+4. If using a Theme Store font, select Default font and close the store. Tap **Применить TransSans** (Apply) → **Продолжить** (Continue). Once the write succeeds, reboot manually, reopen the WebUI and tap **Проверить** (Check).
+5. To roll back, tap **Восстановить исходный шрифт** (Restore original font) → **Продолжить**, reboot and verify the result before removing the module. WebUI and ADB share the same backup. Run one at a time.
+
+| Ready to apply | Active after reboot | Diagnostics and weight 700 |
+|:---:|:---:|:---:|
+| ![Apply TransSans](screenshots/webui-ready.png) | ![TransSans active](screenshots/webui-active.png) | ![Font links, marker and backup](screenshots/webui-diagnostics.png) |
+
+**Device test.** The local v0.1.0 build completed a TransSans → Roboto → TransSans cycle with two reboots on Magisk Alpha 31100 and KsuWebUI 1.0 (48). Both OPlus links returned to stock and then switched to `Customized-Regular.ttf`. We verified the system text, More selection and WebUI after unlocking. Version 0.1.1 changes how the ZIP imports the TTF. We tested that import offline and have not installed the new package on the phone.
+
+## USB ADB
 
 Use macOS or Linux with Bash, curl, Python 3.9+ including lzma and [Android Platform Tools](https://developer.android.com/tools/releases/platform-tools). Connect one USB device, authorize debugging and grant ADB Shell root. Select Default font if using Theme Store, close it and keep the font unchanged during installation. Back up any manually installed custom TTF separately.
 
@@ -36,4 +66,4 @@ Type `install` to confirm. Check `bash TransSans-ADB.sh status` in a second term
 
 Run check after each OTA. If only the More marker is missing, run install again with the verified TTF and skip reboot. To undo, run `bash TransSans-ADB.sh restore`, confirm with `restore`, then `reboot`. A later font replacement blocks rollback. The setting is restored only if it still carries our marker. Keep .transsans-* backups intact. If an operation fails, inspect status before rebooting. Do not bypass compatibility checks.
 
-Offline tests: `python3 test-download.py` and `python3 test-transsans.py`. No phone or proprietary font is needed.
+Run `python3 test-download.py`, `python3 test-transsans.py` and `python3 test-magisk.py` offline. No phone or proprietary font is needed.

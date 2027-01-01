@@ -54,7 +54,9 @@ sync(){ :; }
 chown(){ :; }
 restorecon(){ :; }
 """
-for start in [default, "other.font", "null", "", "deny", "later", "legacy"]:
+cases = [default, "other.font", "null", "", "deny", "later", "legacy"]
+for index, start in enumerate(cases * 2):
+    web = index >= len(cases)
     with TemporaryDirectory() as temp:
         t = Path(temp).resolve()
         d = t / "data/format_unclear/font"
@@ -91,7 +93,20 @@ for start in [default, "other.font", "null", "", "deny", "later", "legacy"]:
                 l.unlink(missing_ok=True)
                 l.symlink_to(f if active else t / "system/fonts" / (b + "-Regular.ttf"))
 
+        if web:
+            mod = t / "data/adb/modules/transsans_op15"
+            (mod / "webroot").mkdir(parents=True)
+            (mod / "device.sh").write_text(src)
+            payload = mod / "webroot/TransSans-VF.ttf"
+            payload.write_bytes(font)
+            src = ((root / "magisk/control.sh").read_text()
+                   .replace("export PATH=/system/bin:/system/xbin", ":")
+                   .replace("/data/", str(t) + "/data/")
+                   .replace("/dev/.transsans_op15.lock", str(t / "lock")))
+
         def execute(mode, ok=True):
+            if web and mode == "check":
+                mode = "probe"
             r = run(
                 ["bash", "-s", mode],
                 input=mock + src,
@@ -103,6 +118,17 @@ for start in [default, "other.font", "null", "", "deny", "later", "legacy"]:
             return r.stdout + r.stderr
 
         links(old)
+        if web:
+            assert "STATE=ready" in execute("probe")
+            execute("repair", False)
+            execute("unknown", False)
+            (t / "lock").mkdir()
+            execute("install", False)
+            (t / "lock").rmdir()
+            payload.write_bytes(b"wrong")
+            execute("install", False)
+            assert not list(d.glob(".transsans*"))
+            payload.write_bytes(font)
         execute("check")
         if start == "deny":
             (d / "deny").touch()
@@ -110,13 +136,26 @@ for start in [default, "other.font", "null", "", "deny", "later", "legacy"]:
         assert f.read_bytes() == font
         if start != "deny":
             links(True)
+            if web:
+                assert "STATE=active" in execute("probe")
+                assert "BACKUP=available" in execute("probe")
             execute("check")
             inode = f.stat().st_ino
             face.write_text(default)
-            assert "More" in execute("check", False) and face.read_text() == default
-            execute("install")
+            if web:
+                assert "STATE=repair" in execute("probe")
+                execute("repair")
+            else:
+                assert "More" in execute("check", False) and face.read_text() == default
+                execute("install")
             assert f.stat().st_ino == inode and face.read_text().strip() == more
             execute("check")
+        if web and start == default:
+            saved = d / ".transsans-typeface"
+            saved.write_bytes(b"")
+            execute("restore", False)
+            assert f.read_bytes() == font
+            saved.write_text(default + "\n")
         if start == "legacy":
             (d / ".transsans-typeface").unlink()
         if start == "later":
@@ -127,4 +166,4 @@ for start in [default, "other.font", "null", "", "deny", "later", "legacy"]:
         )
         assert f.read_bytes() == b"old" if old else not f.exists()
         assert not list(d.glob(".transsans*"))
-        print("PASS", repr(start))
+        print("PASS", "Magisk" if web else "ADB", repr(start))

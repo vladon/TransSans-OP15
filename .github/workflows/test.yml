@@ -13,7 +13,9 @@ jobs:
           bash -n TransSans-ADB.sh
           sh -n device.sh
           shellcheck TransSans-ADB.sh
-          shellcheck -s sh device.sh
+          shellcheck -s sh device.sh magisk/*.sh
+          node --check magisk/webroot/app.js
           python3 test-download.py
           python3 test-transsans.py
+          python3 test-magisk.py
           if git ls-files | grep -Ei '[.](ttf|otf|apk|img|zip|bin)$'; then exit 1; fi

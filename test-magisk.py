@@ -1,0 +1,66 @@
+"""Build a public ZIP in a clean tree and exercise its installer offline."""
+from hashlib import sha256
+from pathlib import Path
+from shutil import copy2, copytree
+from subprocess import run
+from sys import executable
+from tempfile import TemporaryDirectory
+from zipfile import ZipFile
+
+root = Path(__file__).resolve().parent
+font = b"T" * 327740
+mock = """
+BOOTMODE=true
+MODPATH=$PWD
+abort() { echo "$*"; exit 1; }
+ui_print() { echo "$*"; }
+getprop() {
+  case "$1" in
+    ro.product.model) echo CPH2747 ;;
+    ro.product.device) echo OP611FL1 ;;
+  esac
+}
+stat() { wc -c < "$3" | tr -d ' '; }
+set_perm_recursive() { :; }
+set_perm() { :; }
+"""
+with TemporaryDirectory() as tmp:
+    work = Path(tmp)
+    copytree(root / "magisk", work / "magisk")
+    for name in ("build-magisk.py", "device.sh"):
+        copy2(root / name, work)
+    for file in (work / "device.sh", work / "magisk/customize.sh"):
+        file.write_text(file.read_text().replace(
+            "8022ad5aac9eed227b92ff8052ea90e351442f7348b505bc4f4312fb9ddde16c",
+            sha256(font).hexdigest(),
+        ))
+    (work / "TransSans-VF.ttf").write_bytes(font)
+    run([executable, "build-magisk.py"], cwd=work, check=True)
+    with ZipFile(next(work.glob("*.zip"))) as archive:
+        assert not any(p.lower().endswith((".ttf", ".otf")) for p in archive.namelist())
+        for case in ("missing", "invalid", "download", "upgrade", "active", "fallback"):
+            target = work / case
+            archive.extractall(target)
+            script = (target / "customize.sh").read_text()
+            for prefix in ("/data/", "/sdcard/"):
+                script = script.replace(prefix, str(target) + prefix)
+            sources = {
+                "active": "data/format_unclear/font/Customized-Regular.ttf",
+                "upgrade": "data/adb/modules/transsans_op15/webroot/TransSans-VF.ttf",
+                "download": "sdcard/Download/TransSans-VF.ttf",
+            }
+            for key, name in sources.items():
+                path = target / name
+                path.parent.mkdir(parents=True, exist_ok=True)
+                if case == key or (case == "fallback" and key == "download"):
+                    path.write_bytes(font)
+                elif case in ("invalid", "fallback"):
+                    path.write_bytes(b"!" * len(font))
+            result = run(["sh"], input=mock + script, cwd=target, text=True, capture_output=True)
+            ok = case not in ("missing", "invalid")
+            assert (result.returncode == 0) == ok, (case, result.stdout, result.stderr)
+            if ok:
+                assert (target / "webroot/TransSans-VF.ttf").read_bytes() == font
+            else:
+                assert "Place verified" in result.stdout
+            print("PASS", case)

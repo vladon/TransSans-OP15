@@ -1,0 +1,6 @@
+id=transsans_op15
+name=TransSans VF • OnePlus 15
+version=v0.1.1
+versionCode=101
+author=vladon
+description=OxygenOS 17 EX01 • Action → KsuWebUIStandalone. Restore in WebUI before removal. Disabling does not revert the font.

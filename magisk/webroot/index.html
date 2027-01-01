@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="ru">
+  <meta charset="utf-8" />
+  <meta
+    name="viewport"
+    content="width=device-width, initial-scale=1, viewport-fit=cover"
+  />
+  <meta
+    http-equiv="Content-Security-Policy"
+    content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'"
+  />
+  <title>TransSans VF</title>
+  <link rel="stylesheet" href="style.css" />
+  <script src="app.js" defer></script>
+  <main>
+    <header><b>OnePlus 15</b><span>OxygenOS 17</span></header>
+    <section>
+      <h1>TransSans VF</h1>
+      <div id="sample">Съешь ещё этих<br />мягких булок</div>
+      <div id="digits">0123456789 · ₽ &amp; Aa</div>
+      <label for="weight">Насыщенность <output id="value">400</output></label>
+      <input
+        type="range"
+        min="100"
+        max="900"
+        step="50"
+        value="400"
+        id="weight"
+      />
+      <small>Только для предпросмотра</small>
+    </section>
+    <article>
+      <div class="line">
+        <h2 id="state" role="status">Проверка…</h2>
+        <button id="probe">Проверить</button>
+      </div>
+      <p id="build"></p>
+      <p id="note"></p>
+      <button hidden id="install" class="primary">Применить TransSans</button>
+      <button hidden id="restore">Восстановить исходный шрифт</button>
+      <details>
+        <summary>Диагностика</summary>
+        <pre id="log"></pre>
+      </details>
+    </article>
+    <footer>
+      Перед удалением модуля восстановите исходный шрифт. Отключение в Magisk не
+      отменяет замену в /data.
+    </footer>
+    <dialog aria-labelledby="title">
+      <h2 id="title"></h2>
+      <p id="warning"></p>
+      <p>
+        Закройте Theme Store. Сохраните доступ к ADB и root для отката. После
+        замены файла потребуется перезагрузка.
+      </p>
+      <button id="confirm" class="primary">Продолжить</button>
+      <button id="cancel">Отмена</button>
+    </dialog>
+  </main>
+</html>

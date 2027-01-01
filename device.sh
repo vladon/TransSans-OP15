@@ -35,6 +35,17 @@ for x in "$f" "$old" "$empty" "$saved" ColorOS-Regular.ttf Customized-Temp.ttf; 
  [ ! -L "$x" ] || die "Символическая ссылка: $x"
  [ ! -e "$x" ] || [ -f "$x" ] || die "Необычный тип файла: $x"
 done
+case "$1" in status|restore|check|install|probe|repair) ;; *) die 'Неизвестная операция' ;; esac
+if [ "$1" = probe ]; then
+ echo "BUILD=$(getprop ro.build.display.id)"
+ if [ -f "$f" ] && [ "$(digest "$f")" = "$hash" ]; then
+   echo 'FILE=transsans'
+   if { [ -f "$old" ] && [ ! -e "$empty" ]; } ||
+      { [ -f "$empty" ] && [ ! -s "$empty" ] && [ ! -e "$old" ]; }; then
+     echo 'BACKUP=available'
+   fi
+ fi
+fi
 if [ "$1" = status ]; then
  ls -laZ "$d"
  echo "System.current_typeface=$(get_face)"
@@ -44,6 +55,13 @@ fi
 if [ "$1" = restore ]; then
  if [ -f "$f" ]; then
    [ "$(digest "$f")" = "$hash" ] || die 'Активный файл уже другой. Откат остановлен.'
+ fi
+ if [ -f "$saved" ]; then
+   [ "$(stat -c '%u:%a' "$saved")" = 0:600 ] || die 'Проверьте права копии current_typeface.'
+   IFS= read -r previous < "$saved" || die 'Ошибка чтения копии current_typeface.'
+ else
+   # Older installations predate the settings backup.
+   previous=$default_face
  fi
  if [ -f "$old" ] && [ ! -e "$empty" ]; then
    mv -f "$old" "$f"
@@ -57,12 +75,6 @@ if [ "$1" = restore ]; then
  echo 'Исходное состояние файла восстановлено.'
  current=$(get_face) || die 'Файл восстановлен, но не удалось прочитать current_typeface.'
  if [ "$current" = "$more" ]; then
-   # Older installations on this device predate the settings backup.
-   previous=$default_face
-   if [ -f "$saved" ]; then
-     [ "$(stat -c '%u:%a' "$saved")" = 0:600 ] || die 'Проверьте права копии current_typeface.'
-     IFS= read -r previous < "$saved" || die 'Ошибка чтения копии current_typeface.'
-   fi
    set_face "$previous" || die 'Файл восстановлен, но не удалось вернуть current_typeface.'
  fi
  rm -f "$saved"
@@ -114,11 +126,13 @@ if [ -f "$f" ] && [ "$(digest "$f")" = "$hash" ]; then
    die 'Проверьте резервную копию через status'
  fi
  if [ "$face" != "$more" ]; then
-   [ "$1" = install ] || die 'TransSans активен, но для More ожидается local.transsans.vf. Запустите install для восстановления метки.'
+   if [ "$1" = probe ]; then echo 'STATE=repair'; exit 0; fi
+   [ "$1" = install ] || [ "$1" = repair ] || die 'TransSans активен, но для More ожидается local.transsans.vf. Запустите install для восстановления метки.'
    select_more
    exit 0
  fi
  echo 'Обе ссылки указывают на TransSans VF. Метка More проверена.'
+ if [ "$1" = probe ]; then echo 'STATE=active'; exit 0; fi
  [ "$1" = check ] && exit 0
  exit 1
 fi
@@ -134,6 +148,7 @@ if [ -f "$f" ]; then
  [ "$(stat -c '%u:%g' "$f")" = 1000:1000 ] && [ "$(label "$f")" = "$font_label" ] ||
    die 'Select Default font in Theme Store before installation.'
 fi
+if [ "$1" = probe ]; then echo 'STATE=ready'; exit 0; fi
 if [ "$1" = check ]; then
  echo 'Проверки пройдены. TransSans VF можно установить.'
  exit 0
