@@ -73,6 +73,10 @@ async function run(action) {
     const lines = result.out.split(/\r?\n/);
     el("build").textContent =
       lines.find((s) => s.startsWith("BUILD="))?.slice(6) || "";
+    const build = el("build").textContent;
+    el("platform").textContent = build.startsWith("PLK110_")
+      ? "ColorOS 17 · эксперимент"
+      : build.startsWith("CPH2747_") ? "OxygenOS 17" : "Android 17";
     el("restore").hidden = !lines.includes("BACKUP=available");
     const state = Object.keys(states).find((s) => lines.includes("STATE=" + s));
     if (!result.ok || !state) {

@@ -1,12 +1,16 @@
-# TransSans VF for Magisk · v0.1.1
+# TransSans VF for Magisk · v0.1.2
 
 [Installation and screenshots](../README.en.md#magisk-and-webui) · [Русский](README.md)
 
-The target is a rooted OnePlus 15 CPH2747 / OP611FL1 running OxygenOS 17 EX01, API 37, user 0. We tested the local v0.1.0 build on CPH2747_17.0.2.301(EX01), Magisk Alpha 31100 and KsuWebUI 1.0 (48). The WebUI recognized the ADB installation, restored Roboto and applied TransSans again. After both reboots we checked the OPlus links and font setting. We also verified the More selection visually after reinstalling. The standalone More repair command has only been tested in simulation.
+Both variants require root, Android 17 (API 37) and user 0.
+
+**Experimental in v0.1.2 · ColorOS 17** — PLK110 / OP60FFL1 only, build `PLK110_17.0.2.301(CN01)`, OTA `PLK110_11.C.86_1860_202611250553`. We compared the CN01 OTA with EX01 and ran offline tests. Installation and rollback on a physical PLK110 remain unverified.
+
+**OxygenOS 17 EX01** — CPH2747 / OP611FL1. We tested the local v0.1.0 build on CPH2747_17.0.2.301(EX01), Magisk Alpha 31100 and KsuWebUI 1.0 (48). The WebUI recognized the ADB installation, restored Roboto and applied TransSans again. After both reboots we checked the OPlus links and font setting. We also verified the More selection visually after reinstalling. The standalone More repair command has only been tested in simulation.
 
 ## Installation and recovery
 
-The public v0.1.1 package imports a local TTF during installation. It checks the active OxygenOS file, the previous module and `/sdcard/Download/TransSans-VF.ttf` in order. Only a file matching the expected size and SHA-256 is accepted.
+The public v0.1.2 package imports a local TTF during installation. It checks the active OPlus font file, the previous module and `/sdcard/Download/TransSans-VF.ttf` in order. Only a file matching the expected size and SHA-256 is accepted.
 
 **Verified v0.1.1 font import on a OnePlus 15** (CPH2747, OxygenOS 17.0.2.301 EX01). During an upgrade from v0.1.0 using the public GitHub ZIP, the installer copied the active font from `/data/format_unclear/font/Customized-Regular.ttf`. The copy matched the original TransSans VF byte for byte. After rebooting, we verified both OPlus links, the **More** selection and the WebUI preview at weights 400 and 700. The rollback data remained intact. We tested imports from the previous module and the Download folder only in offline tests.
 

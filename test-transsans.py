@@ -1,6 +1,7 @@
 """Run the device shell locally with temporary files and simulated Android commands."""
 
 import hashlib
+from itertools import product
 from pathlib import Path
 from subprocess import run
 from tempfile import TemporaryDirectory
@@ -55,8 +56,9 @@ chown(){ :; }
 restorecon(){ :; }
 """
 cases = [default, "other.font", "null", "", "deny", "later", "legacy"]
-for index, start in enumerate(cases * 2):
-    web = index >= len(cases)
+cn = (mock.replace("CPH2747", "PLK110").replace("OP611FL1", "OP60FFL1")
+      .replace("EX01", "CN01").replace("11.C.86", "11.C.86_1860_202611250553"))
+for props, web, start in product((mock, cn), (False, True), cases):
     with TemporaryDirectory() as temp:
         t = Path(temp).resolve()
         d = t / "data/format_unclear/font"
@@ -104,12 +106,12 @@ for index, start in enumerate(cases * 2):
                    .replace("/data/", str(t) + "/data/")
                    .replace("/dev/.transsans_op15.lock", str(t / "lock")))
 
-        def execute(mode, ok=True):
+        def execute(mode, ok=True, properties=props):
             if web and mode == "check":
                 mode = "probe"
             r = run(
                 ["bash", "-s", mode],
-                input=mock + src,
+                input=properties + src,
                 text=True,
                 cwd=d,
                 capture_output=True,
@@ -118,6 +120,14 @@ for index, start in enumerate(cases * 2):
             return r.stdout + r.stderr
 
         links(old)
+        if props == cn and start == default:
+            for bad in (cn.replace("OP60FFL1", "OP611FL1"),
+                        cn.replace("CN01", "EX01"),
+                        cn.replace("C.86", "C.87"),
+                        cn.replace("echo 37", "echo 36")):
+                execute("install", False, bad)
+                assert not f.exists() and not list(d.glob(".transsans*"))
+                assert face.read_text().strip() == default
         if web:
             assert "STATE=ready" in execute("probe")
             execute("repair", False)
@@ -160,10 +170,16 @@ for index, start in enumerate(cases * 2):
             (d / ".transsans-typeface").unlink()
         if start == "later":
             face.write_text("user.choice")
-        execute("restore")
+        if props == cn and start == default:
+            updated = cn.replace("C.86", "C.87")
+            result = execute("check", False, updated)
+            assert not web or "BACKUP=available" in result
+            execute("restore", properties=updated)
+        else:
+            execute("restore")
         assert face.read_text().strip() == (
             "user.choice" if start == "later" else initial
         )
         assert f.read_bytes() == b"old" if old else not f.exists()
         assert not list(d.glob(".transsans*"))
-        print("PASS", "Magisk" if web else "ADB", repr(start))
+        print("PASS", "CN" if props == cn else "EX", "Magisk" if web else "ADB", repr(start))

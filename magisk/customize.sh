@@ -1,8 +1,15 @@
 #!/system/bin/sh
 # shellcheck disable=SC2154
 [ "$BOOTMODE" = true ] || abort "Install from the Magisk app"
-[ "$(getprop ro.product.model)" = CPH2747 ] &&
-[ "$(getprop ro.product.device)" = OP611FL1 ] || abort "Requires OnePlus 15 CPH2747 / OP611FL1"
+case "$(getprop ro.product.model):$(getprop ro.product.device)" in
+  CPH2747:OP611FL1) ;;
+  PLK110:OP60FFL1)
+    [ "$(getprop ro.build.display.id)" = 'PLK110_17.0.2.301(CN01)' ] &&
+    [ "$(getprop ro.build.version.ota)" = PLK110_11.C.86_1860_202611250553 ] ||
+      abort "PLK110 requires ColorOS 17.0.2.301(CN01) C.86"
+    ui_print "Experimental support for PLK110 (ColorOS 17)" ;;
+  *) abort "Requires OnePlus 15 CPH2747 / OP611FL1 or PLK110 / OP60FFL1" ;;
+esac
 (cd "$MODPATH" && sha256sum -c SHA256SUMS) || abort "TransSans: invalid module files"
 # Import data only. Never execute files from shared storage.
 font_hash=8022ad5aac9eed227b92ff8052ea90e351442f7348b505bc4f4312fb9ddde16c

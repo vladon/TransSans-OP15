@@ -3,7 +3,12 @@ set -eu
 umask 077
 die() { echo "$*" >&2; exit 1; }
 [ "$(id -u)" = 0 ] || die 'Нет root для ADB Shell'
-[ "$(getprop ro.product.model)" = CPH2747 ] || die 'Модель не CPH2747'
+model=$(getprop ro.product.model)
+case "$model:$(getprop ro.product.device)" in
+ CPH2747:OP611FL1) ;;
+ PLK110:OP60FFL1) echo 'ColorOS 17 на PLK110 — экспериментальная поддержка.' ;;
+ *) die 'Требуется OnePlus 15 CPH2747 / OP611FL1 или PLK110 / OP60FFL1' ;;
+esac
 [ "$(getprop ro.crypto.type)" = file ] || die 'Другой режим шифрования'
 d=/data/format_unclear/font
 [ -d "$d" ] && [ ! -L "$d" ] || die 'Нет штатного каталога шрифтов. Изменений нет.'
@@ -80,17 +85,23 @@ if [ "$1" = restore ]; then
  rm -f "$saved"
  exit 0
 fi
-# Accept maintenance OTAs only within the tested device and framework family.
-[ "$(getprop ro.product.device)" = OP611FL1 ] &&
+# Keep status and restore available after an OTA.
 [ "$(getprop ro.build.version.sdk)" = 37 ] &&
 [ "$(getprop ro.build.version.release)" = 17 ] || die 'Другая платформа. Требуется проверка совместимости.'
-case "$(getprop ro.build.display.id)" in
- CPH2747_17.*'(EX01)') ;;
- *) die 'Неизвестная ветка OxygenOS' ;;
-esac
-case "$(getprop ro.build.version.ota)" in
- CPH2747_11.C.*) ;;
- *) die 'Неизвестная ветка OTA' ;;
+case "$model" in
+ CPH2747)
+   case "$(getprop ro.build.display.id)" in
+     CPH2747_17.*'(EX01)') ;;
+     *) die 'Неизвестная ветка OxygenOS' ;;
+   esac
+   case "$(getprop ro.build.version.ota)" in
+     CPH2747_11.C.*) ;;
+     *) die 'Неизвестная ветка OTA' ;;
+   esac ;;
+ PLK110)
+   [ "$(getprop ro.build.display.id)" = 'PLK110_17.0.2.301(CN01)' ] &&
+   [ "$(getprop ro.build.version.ota)" = PLK110_11.C.86_1860_202611250553 ] ||
+     die 'Для PLK110 поддерживается только ColorOS 17.0.2.301(CN01) C.86.' ;;
 esac
 # Android toybox ls -Zd prints the SELinux label first.
 # shellcheck disable=SC2012

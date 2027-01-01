@@ -25,6 +25,12 @@ const directory = require("node:path").resolve(process.argv[2]);
     assert(
       await page.evaluate(() => [...document.fonts][0].status === "loaded"),
     );
+    assert.equal(await page.textContent("#platform"), "OxygenOS 17");
+    await page.evaluate(() => {
+      window.response = [0, "BUILD=PLK110_17.0.2.301(CN01)\nSTATE=ready", ""];
+    });
+    await page.click("#probe");
+    assert.match(await page.textContent("#platform"), /ColorOS 17.*эксперимент/);
     await page.screenshot({ path: directory + "/preview.png", fullPage: true });
     for (const [state, button, expected] of [
       ["ready", "install", "install"],

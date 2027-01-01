@@ -18,6 +18,8 @@ getprop() {
   case "$1" in
     ro.product.model) echo CPH2747 ;;
     ro.product.device) echo OP611FL1 ;;
+    ro.build.display.id) echo 'PLK110_17.0.2.301(CN01)' ;;
+    ro.build.version.ota) echo PLK110_11.C.86_1860_202611250553 ;;
   esac
 }
 stat() { wc -c < "$3" | tr -d ' '; }
@@ -56,7 +58,17 @@ with TemporaryDirectory() as tmp:
                     path.write_bytes(font)
                 elif case in ("invalid", "fallback"):
                     path.write_bytes(b"!" * len(font))
-            result = run(["sh"], input=mock + script, cwd=target, text=True, capture_output=True)
+            props = mock
+            if case == "download":
+                props = mock.replace("echo CPH2747", "echo PLK110").replace("OP611FL1", "OP60FFL1")
+                for bad in (props.replace("OP60FFL1", "OP611FL1"),
+                            props.replace("echo PLK110", "echo CPH2747"),
+                            props.replace("CN01", "EX01"),
+                            props.replace("C.86", "C.87")):
+                    rejected = run(["sh"], input=bad + script, cwd=target, text=True, capture_output=True)
+                    assert rejected.returncode != 0 and "PLK110" in rejected.stdout
+                    assert not (target / "webroot/TransSans-VF.ttf").exists()
+            result = run(["sh"], input=props + script, cwd=target, text=True, capture_output=True)
             ok = case not in ("missing", "invalid")
             assert (result.returncode == 0) == ok, (case, result.stdout, result.stderr)
             if ok:
