@@ -1,5 +1,8 @@
 """Create a local, reproducible Magisk ZIP with a verified font."""
 import argparse
+import html
+import json
+import re
 from hashlib import sha256
 from pathlib import Path
 from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
@@ -13,6 +16,36 @@ files = {name: (module / name).read_bytes() for name in (
     "module.prop", "action.sh", "control.sh", "customize.sh", "download.sh", "cluster.awk",
     "webroot/index.html", "webroot/style.css", "webroot/app.js",
 )}
+# Generate both consumers from the same pinned list. No URLs from WebUI.
+catalog = json.loads((module / "catalog.json").read_text())
+golos = root / "fonts/golos-ui"
+license_text = (golos / "OFL.txt").read_text(encoding="utf-8")
+files["webroot/index.html"] = files["webroot/index.html"].replace(
+    b"<!-- GOLOS_OFL -->", html.escape(license_text).encode()
+)
+rows = []
+for key, item in catalog.items():
+    extra = ""
+    if key == "misans":
+        if not (item["url"] == "https://hyperos.mi.com/font-download/MiSans_Latin.zip"
+                and 256 <= item["archiveSize"] <= 16777216
+                and re.fullmatch(r"[0-9a-f]{64}", item["archiveSha256"])):
+            raise SystemExit("Invalid Xiaomi archive")
+        extra = f' {item["archiveSize"]} {item["archiveSha256"]}'
+    elif key == "golosui":
+        font = (golos / "golos-ui_vf.ttf").read_bytes()
+        if not (re.fullmatch(r"https://raw[.]githubusercontent[.]com/vladon/TransSans-OP15/[a-f0-9]{40}/fonts/golos-ui/golos-ui_vf[.]ttf", item["url"])
+                and len(font) == item["size"] and sha256(font).hexdigest() == item["sha256"]):
+            raise SystemExit("Invalid Golos UI VF source or digest")
+    if not (re.fullmatch(r"[a-z][a-z0-9]{0,23}", key)
+            and re.fullmatch(r"[0-9a-f]{64}", item["sha256"])
+            and (key in ("misans", "golosui") or re.fullmatch(r"https://raw[.]githubusercontent[.]com/(google/fonts|DNFDEVS/medeo-font)/[a-zA-Z0-9%._/-]+[.]ttf", item["url"]))
+            and 256 <= item["size"] <= 16777216
+            and 1 <= item["min"] <= item["max"] <= 1000):
+        raise SystemExit(f"Invalid catalog entry: {key}")
+    rows.append(f'{key} {item["size"]} {item["sha256"]} {item["url"]}{extra}\n')
+files["catalog.txt"] = "".join(rows).encode()
+files["webroot/catalog.js"] = ("const catalog = " + json.dumps(catalog) + ";\n").encode()
 files["device.sh"] = (root / "device.sh").read_bytes()
 digest = next(line[5:] for line in files["device.sh"].decode().splitlines()
               if line.startswith("hash="))

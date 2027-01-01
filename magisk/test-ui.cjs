@@ -65,7 +65,7 @@ const directory = require("node:path").resolve(process.argv[2]);
       window.response = [0, "PAYLOAD=missing\nSTATE=ready", ""];
     });
     await page.click("#lang");
-    assert.equal(await page.textContent("#pick"), "Choose TTF");
+    assert.equal(await page.textContent("#pick"), "Choose TTF or ZIP");
     await page.setInputFiles("#file", {
       name: "bad.ttf",
       mimeType: "font/ttf",
@@ -73,6 +73,33 @@ const directory = require("node:path").resolve(process.argv[2]);
     });
     await page.getByText(/valid TrueType/).waitFor();
     assert(await page.isHidden("#install"));
+    await page.setInputFiles("#file", {
+      name: "wrong.zip", mimeType: "application/zip", buffer: Buffer.alloc(512),
+    });
+    await page.getByText(/original OPPO Sans/).waitFor();
+    assert(await page.isHidden("#install"));
+    if (process.argv[6]) {
+      const zip = require("node:fs").readFileSync(process.argv[6]);
+      const input = { name: "renamed.zip", mimeType: "application/zip", buffer: zip };
+      zip[500] ^= 1;
+      await page.setInputFiles("#file", input);
+      await page.waitForSelector("#probe:enabled");
+      assert.match(await page.textContent("#note"), /original OPPO Sans/);
+      zip[500] ^= 1;
+      await page.setInputFiles("#file", input);
+      await page.waitForSelector("#reset", { timeout: 12000 });
+      assert.equal(await page.textContent("#name"), "OPPO Sans 4.0.ttf");
+      assert.equal(await page.getAttribute("#weight", "min"), "100");
+      assert.equal(await page.getAttribute("#weight", "max"), "700");
+      assert.equal(await page.evaluate(() => selected.bytes.length), 22741096);
+      await page.click("#install");
+      await page.click("#confirm");
+      await page.getByText("Done", { exact: true }).waitFor({ timeout: 20000 });
+      assert.equal(await page.evaluate(() => calls.filter(c => c === "chunk").length), Math.ceil(22741096 / 49152));
+      assert.equal(await page.evaluate(() => calls.at(-1)), "custom");
+      await page.click("#probe");
+      console.log("PASS OPPO ZIP digest, extraction, preview and upload");
+    }
     const file = {
       name: "font ' $(test).ttf",
       mimeType: "font/ttf",
@@ -127,34 +154,85 @@ const directory = require("node:path").resolve(process.argv[2]);
       const parts = [];
       for (let i = 0; i < data.length; i += 196608)
         parts.push(data.subarray(i, i + 196608).toString("base64"));
-      await page.evaluate(({ id, parts, size }) => {
-        window.ksu.exec = (cmd, opts, key) => {
-          const [, , action, family, index] = cmd.split(" ");
-          if (action !== "catalog" || family !== id) throw Error(cmd);
-          window[key](0, size + "\n" + parts[index], "");
-        };
-      }, { id, parts, size: data.length });
+      await page.evaluate(
+        ({ id, parts, size }) => {
+          window.ksu.exec = (cmd, opts, key) => {
+            const [, , action, family, index] = cmd.split(" ");
+            if (action !== "catalog" || family !== id) throw Error(cmd);
+            window[key](0, size + "\n" + parts[index], "");
+          };
+        },
+        { id, parts, size: data.length },
+      );
       await page.click("#fonts");
       await page.click("#" + id);
       await page.waitForSelector("#probe:enabled");
     };
-    assert.deepEqual(await page.locator("#catalog button").allTextContents(), [
-      "Medeo Sans · 425 KB",
-    ]);
+    const families = await page.evaluate(() => Object.entries(catalog));
+    assert.deepEqual(
+      families.map(([id]) => id),
+      [
+        "sans",
+        "onest",
+        "inter",
+        "rubik",
+        "manrope",
+        "exo2",
+        "notosans",
+        "googlesans",
+        "geologica",
+        "titilliumweb",
+        "misans",
+        "golosui",
+      ],
+    );
+    assert.equal(
+      await page.locator("#choices button").count(),
+      families.length,
+    );
+    assert.match(await page.textContent("#golosui"), /Golos UI/);
+    await page.click("#fonts");
+    assert.match(await page.textContent("#golosLicense"), /Reserved Font Name "Golos UI"/);
+    await page.click("#brands");
+    for (const id of ["oppo", "huawei", "harmonylicense"]) {
+      await page.click("#" + id);
+      assert.equal(await page.evaluate(() => calls.at(-1)), "site");
+    }
+    await page.click("#brands");
+    await page.click("#fonts");
     await catalogTest("sans", file.buffer);
     assert.match(await page.textContent("#note"), /SHA-256/);
     assert(await page.isHidden("#reset"));
     if (process.argv[5]) {
-      const data = require("node:fs").readFileSync(
-        require("node:path").join(process.argv[5], "MedeoSans.ttf"),
-      );
-      await catalogTest("sans", data);
-      assert((await page.textContent("#name")).startsWith("Medeo Sans"));
-      await page.click("#install");
-      await page.click("#cancel");
-      await page.click("#reset");
-      assert.equal(await page.textContent("#name"), "TransSans VF");
-      console.log("PASS catalog preview and cancel Medeo Sans");
+      for (const [id, entry] of families) {
+        const data = require("node:fs").readFileSync(
+          require("node:path").join(process.argv[5], id + ".ttf"),
+        );
+        assert.equal(data.length, entry.size);
+        await catalogTest(id, data);
+        assert.equal(await page.textContent("#name"), entry.name + ".ttf");
+        const slider = page.locator("#weight");
+        assert.equal(await slider.getAttribute("min"), String(entry.min));
+        assert.equal(await slider.getAttribute("max"), String(entry.max));
+        assert.equal(await slider.isDisabled(), entry.min === entry.max);
+        assert.equal(await page.textContent("#value"), id === "misans" ? "330" : "400");
+        if (entry.min !== entry.max) {
+          await slider.press("End");
+          assert.equal(await page.textContent("#value"), String(entry.max));
+          await slider.press("Home");
+          assert.equal(await page.textContent("#value"), String(entry.min));
+        } else {
+          assert.match(await page.textContent("#note"), /кириллицы|Cyrillic/);
+          assert.match(await page.textContent("#sample"), /quick brown/);
+        }
+        await page.click("#install");
+        await page.click("#cancel");
+        await page.click("#reset");
+        assert.equal(await page.textContent("#name"), "TransSans VF");
+        assert.equal(await slider.getAttribute("min"), "100");
+        assert.equal(await slider.getAttribute("max"), "900");
+        console.log("PASS", entry.name, entry.min, entry.max);
+      }
     }
     // Use a real local TTF and emulate the Android root bridge, including
     // multi-chunk transfer, a stale receipt and no bundled TransSans file.
@@ -170,6 +248,8 @@ const directory = require("node:path").resolve(process.argv[2]);
       chunks.push(bytes.subarray(i, i + 196608).toString("base64"));
     await page.evaluate(
       ({ hash, chunks, size }) => {
+        window.progress = [];
+        window.originalHash = hash;
         window.response = [
           0,
           "STATE=active\nFILE=custom\nACTIVE_SHA=" +
@@ -178,20 +258,40 @@ const directory = require("node:path").resolve(process.argv[2]);
           "",
         ];
         window.ksu.exec = (cmd, opts, key) => {
-          const [, , action, , index] = cmd.split(" ");
+          const [, , action, , index, mode] = cmd.split(" ");
           calls.push(action);
-          if (action === "preview")
-            window[key](0, size + "\n" + chunks[index], "");
-          else window[key](...response);
+          if (action !== "preview") return window[key](...response);
+          const large = mode === "large";
+          const start = large ? index * 16 : Number(index);
+          window.progress.push([!document.querySelector("#loading").hidden,
+            document.querySelector("#loading").value, large]);
+          const part = large && window.truncate ? "" :
+            chunks.slice(start, start + (large ? 16 : 1)).join("");
+          window[key](0, size + "\n" + part, "");
         };
       },
       { hash, chunks, size: bytes.length },
     );
     await page.click("#probe");
     await page.waitForSelector(".active-font");
+    const progress = await page.evaluate(() => window.progress);
+    assert.equal(progress.length, Math.ceil(bytes.length / 3145728));
+    assert(progress.every(([visible, percent, large], i) =>
+      visible && large && percent === Math.floor(i * 3145728 * 100 / bytes.length)));
+    assert(await page.isHidden("#loading"));
+    console.log("PASS preview progress", progress.length, "requests");
     const name = await page.textContent("#name");
     assert(name && name !== "Пользовательский TTF");
     if (process.argv[4]) assert.equal(name, process.argv[4]);
+    const known = families.find(([, entry]) => entry.sha256 === hash);
+    if (known) {
+      const [, entry] = known;
+      const slider = page.locator("#weight");
+      assert.equal(await slider.getAttribute("min"), String(entry.min));
+      assert.equal(await slider.getAttribute("max"), String(entry.max));
+      assert.equal(await slider.isDisabled(), entry.min === entry.max);
+      console.log("PASS active weight", name, entry.min, entry.max);
+    }
     assert(
       await page.evaluate(
         () =>
@@ -225,6 +325,15 @@ const directory = require("node:path").resolve(process.argv[2]);
     assert(
       (await page.isHidden("#preview")) && (await page.isVisible("#restore")),
     );
+    await page.evaluate(() => {
+      window.truncate = true;
+      window.progress = [];
+      window.response[1] = window.response[1].replace("0".repeat(64), window.originalHash);
+    });
+    await page.click("#probe");
+    await page.waitForSelector(".active-font");
+    assert.equal(await page.evaluate(() => window.progress.length), 1 + chunks.length);
+    assert(await page.isHidden("#loading"));
     await page.evaluate(() => {
       window.response[1] = "STATE=active\nFILE=transsans";
     });

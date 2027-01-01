@@ -47,6 +47,7 @@ getenforce(){ echo Enforcing; }
 ls(){ echo u:object_r:oem_font_data_file:s0; }
 stat(){
  case "$2" in
+ %s) wc -c < "$3" | tr -d " ";;
  '%u:%a') echo 0:600;;
  '%u:%g:%a') echo 1000:1000:644;;
  *) echo 1000:1000;;
@@ -140,6 +141,12 @@ for props, web, start in product((mock, cn), (False, True), cases):
             (t / "lock").rmdir()
             if start == default:
                 # Catalog data goes to the preview only, never the active TTF.
+                execute("site unknown", False)
+                (mod / "catalog.txt").write_text("sans 425060 fake fake\ngooglesans 4974940 fake fake\n")
+                (mod / ".catalog").write_bytes(bytes(4974940))
+                execute("catalog googlesans 26", False)
+                last = execute("catalog googlesans 25").split("\n", 1)[1]
+                assert len(base64.b64decode(last)) == 4974940 - 25 * 196608
                 staging = mod / ".catalog"
                 (mod / "download.sh").write_text(
                     'dd if=/dev/zero of="${0%/*}/.catalog" bs=425060 count=1 2>/dev/null')
@@ -199,6 +206,19 @@ for props, web, start in product((mock, cn), (False, True), cases):
                     chunk = base64.b64encode(custom[offset:offset+300]).decode()
                     execute(f"chunk {token} {offset} {chunk}")
 
+            if start == default:
+                limit = 32 * 1024 * 1024
+                execute(f"begin {token}")
+                stage = mod / ".upload"
+                with stage.open("wb") as out:
+                    out.truncate(limit - 1)
+                execute(f"chunk {token} {limit - 1} YWJj", False)
+                assert stage.stat().st_size == limit - 1
+                execute(f"chunk {token} {limit - 1} YQ==")
+                assert stage.stat().st_size == limit
+                execute(f"chunk {token} {limit} YQ==", False)
+                execute(f"discard {token}")
+
             upload()
             (mod / ".upload").write_bytes(b"changed")
             execute(f"custom {token}", False)
@@ -210,6 +230,20 @@ for props, web, start in product((mock, cn), (False, True), cases):
             assert int(size) == len(custom) and base64.b64decode(encoded) == custom
             execute(f"preview {token} 1", False)
             execute(f"preview {'0'*64} 0", False)
+            if start == default:
+                with f.open("ab") as out:
+                    out.truncate(limit)
+                size, encoded = execute(f"preview {token} 170").splitlines()
+                assert int(size) == limit and len(base64.b64decode(encoded)) == limit - 170 * 196608
+                execute(f"preview {token} 171", False)
+                size, encoded = execute(f"preview {token} 10 large").splitlines()
+                assert int(size) == limit and len(base64.b64decode(encoded)) == limit - 10 * 3145728
+                execute(f"preview {token} 11 large", False)
+                execute(f"preview {'0'*64} 0 large", False)
+                with f.open("ab") as out:
+                    out.truncate(limit + 1)
+                execute(f"preview {token} 0", False)
+                f.write_bytes(custom)
             f.write_bytes(b"outside change")
             execute("restore", False)
             f.write_bytes(custom)

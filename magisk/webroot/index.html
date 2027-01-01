@@ -11,6 +11,7 @@
   />
   <title>TransSans VF</title>
   <link rel="stylesheet" href="style.css" />
+  <script src="catalog.js" defer></script>
   <script src="app.js" defer></script>
   <main>
     <header>
@@ -41,6 +42,7 @@
         <button id="probe">Проверить</button>
       </div>
       <p id="build"></p>
+      <progress hidden id="loading" max="100" aria-labelledby="state"></progress>
       <p id="note"></p>
       <button hidden id="download" class="primary">
         Скачать TransSans · 1,37 МБ
@@ -49,16 +51,28 @@
       <input
         id="file"
         type="file"
-        accept=".ttf,font/ttf,application/x-font-ttf"
+        accept=".ttf,.zip,application/zip,application/x-zip-compressed,font/ttf,application/x-font-ttf"
         hidden
       />
-      <button hidden id="pick">Выбрать TTF</button>
+      <button hidden id="pick">Выбрать TTF или ZIP</button>
       <button hidden id="reset">Отменить выбор</button>
       <button hidden id="restore">Восстановить исходный шрифт</button>
       <details hidden id="catalog">
         <summary id="fonts"></summary>
         <p id="source"></p>
-        <button id="sans">Medeo Sans · 425 KB</button>
+        <div id="choices"></div>
+        <details>
+          <summary>Golos UI VF · ParaType · SIL OFL 1.1</summary>
+          <pre id="golosLicense"><!-- GOLOS_OFL --></pre>
+        </details>
+        <details id="manufacturers">
+          <summary id="brands"></summary>
+          <p id="brandsHelp"></p>
+          <button id="oppo">OPPO Sans 4.0 ↗</button>
+          <button id="huawei">HarmonyOS Sans · OpenHarmony ↗</button>
+          <button id="harmonylicense"></button>
+        </details>
+        <button id="importFont"></button>
       </details>
       <details>
         <summary id="summary">Диагностика</summary>

@@ -1,4 +1,5 @@
 "use strict";
+const maxFontBytes = 32 * 1024 * 1024;
 const el = (id) => document.getElementById(id);
 const modal = document.querySelector("dialog");
 let lang = navigator.language.startsWith("ru") ? "ru" : "en";
@@ -20,21 +21,23 @@ function localize() {
   const labels = {
     lang: t("EN", "RU"),
     weightLabel: t("Насыщенность", "Weight"),
-    sample: t(
-      "Съешь ещё этих\nмягких булок",
-      "The quick brown fox\njumps over the lazy dog",
-    ),
-    hint: t("Только для предпросмотра", "Preview only"),
     probe: t("Проверить", "Check"),
     download: t("Скачать TransSans · 1,37 МБ", "Download TransSans · 1.37 MB"),
-    pick: t("Выбрать TTF", "Choose TTF"),
+    pick: t("Выбрать TTF или ZIP", "Choose TTF or ZIP"),
     reset: t("Отменить выбор", "Cancel selection"),
     restore: t("Восстановить исходный шрифт", "Restore original font"),
     fonts: t("Скачать другие шрифты", "Download more fonts"),
     source: t(
-      "GitHub · DNFDEVS/medeo-font v1.1.0 · OFL 1.1. Нажмите для загрузки и предпросмотра. Установка после подтверждения.",
-      "GitHub · DNFDEVS/medeo-font v1.1.0 · OFL 1.1. Tap to download and preview. Confirm separately to install.",
+      "Нажмите для загрузки и предпросмотра. Установка после подтверждения. DNF, ParaType и Google Fonts · OFL 1.1. Для MiSans действуют условия Xiaomi.",
+      "Tap to download and preview. Confirm separately to install. DNF, ParaType and Google Fonts · OFL 1.1. Xiaomi’s terms apply to MiSans.",
     ),
+    brands: t("Шрифты производителей", "Manufacturer fonts"),
+    harmonylicense: t("Лицензия HarmonyOS Sans ↗", "HarmonyOS Sans license ↗"),
+    brandsHelp: t(
+      "Скачайте файл с сайта производителя и сохраните лицензию. Для OPPO Sans 4.0 выберите исходный ZIP, для HarmonyOS Sans — TTF до 32 МиБ.",
+      "Download from the manufacturer and keep the license. Select the original ZIP for OPPO Sans 4.0 or a TTF up to 32 MiB for HarmonyOS Sans.",
+    ),
+    importFont: t("Импортировать TTF или ZIP", "Import TTF or ZIP"),
     summary: t("Диагностика", "Diagnostics"),
     footer: t(
       "Перед удалением модуля восстановите исходный шрифт. Отключение в Magisk не отменяет замену в /data.",
@@ -47,6 +50,7 @@ function localize() {
     confirm: t("Продолжить", "Continue"),
     cancel: t("Отмена", "Cancel"),
   };
+  renderCatalog();
   for (const [id, label] of Object.entries(labels)) el(id).textContent = label;
 }
 el("weight").oninput = () => {
@@ -57,7 +61,7 @@ function execute(command) {
   return new Promise((resolve, reject) => {
     // Only literal operations, digests, byte offsets and Base64 reach the root bridge.
     if (
-      !/^(?:preview [a-f0-9]{64} [0-9]{1,2}|catalog sans [0-2]|probe|download|install|repair|restore|(?:begin|discard|custom) [a-f0-9]{64}|chunk [a-f0-9]{64} [0-9]+ [A-Za-z0-9+/=]{1,65536})$/.test(
+      !/^(?:preview [a-f0-9]{64} [0-9]{1,3}(?: large)?|site (?:oppo|huawei|harmonylicense)|catalog [a-z0-9]{1,24} [0-9]{1,3}|probe|download|install|repair|restore|(?:begin|discard|custom) [a-f0-9]{64}|chunk [a-f0-9]{64} [0-9]+ [A-Za-z0-9+/=]{1,65536})$/.test(
         command,
       )
     )
@@ -90,7 +94,9 @@ function execute(command) {
       resolve({
         ok: Number(code) === 0,
         out: out || "",
-        log: [out, err].filter(Boolean).join("\n").trim(),
+        log: Number(code) === 0 && /^(preview|catalog) /.test(command)
+          ? ""
+          : [out, err].filter(Boolean).join("\n").trim(),
       });
     };
     try {
@@ -119,6 +125,8 @@ function lock(value) {
     "install",
     "pick",
     ...Object.keys(catalog),
+    ...sites,
+    "importFont",
     "reset",
     "restore",
   ])
@@ -137,6 +145,16 @@ function render() {
       ? "OxygenOS 17"
       : "Android 17";
   const current = custom && !selected && installed;
+  const preview = selected || current;
+  updateWeight(preview);
+  const latin = preview?.hash === catalog.titilliumweb.sha256;
+  el("sample").textContent =
+    latin || lang === "en"
+      ? "The quick brown fox\njumps over the lazy dog"
+      : "Съешь ещё этих\nмягких булок";
+  el("digits").textContent = latin
+    ? "0123456789 · & Aa"
+    : "0123456789 · ₽ & Aa";
   el("preview").classList.toggle("custom", !!selected);
   el("preview").classList.toggle("active-font", !!current);
   el("name").textContent =
@@ -158,7 +176,15 @@ function render() {
     : state === "repair"
       ? t("Вернуть отметку More", "Repair More selection")
       : t("Применить TransSans", "Apply TransSans");
-  if (selected)
+  if (selected && latin)
+    message(
+      "Titillium Web Regular",
+      t(
+        "Нет кириллицы. Русский текст может отображаться другим шрифтом.",
+        "No Cyrillic. Russian text may use a fallback font.",
+      ),
+    );
+  else if (selected)
     message(
       t("Предпросмотр TTF", "TTF preview"),
       t(
@@ -333,37 +359,126 @@ function fontName(buffer) {
   }
   return "";
 }
-async function readFont(command, hash) {
-  const chunkSize = 196608;
+// Read only bounded OpenType tables. A static font has a single OS/2 weight.
+function weights(buffer) {
+  const view = new DataView(buffer);
+  const u16 = (offset) => view.getUint16(offset);
+  let fixed = 400;
+  for (let i = 0; i < u16(4); i++) {
+    const rec = 12 + i * 16;
+    const tag = view.getUint32(rec);
+    const start = view.getUint32(rec + 8),
+      size = view.getUint32(rec + 12);
+    if (start + size > view.byteLength) throw Error("TTF");
+    if (tag === 0x4f532f32 && size >= 6) {
+      // OS/2
+      const value = u16(start + 4);
+      if (value >= 1 && value <= 1000) fixed = value;
+    }
+    if (tag !== 0x66766172 || size < 16) continue; // fvar
+    const offset = u16(start + 4),
+      count = u16(start + 8),
+      stride = u16(start + 10);
+    if (offset < 16 || stride < 20 || offset + count * stride > size)
+      throw Error("fvar");
+    for (let j = 0; j < count; j++) {
+      const axis = start + offset + j * stride;
+      if (view.getUint32(axis) !== 0x77676874) continue; // wght
+      const min = Math.ceil(view.getInt32(axis + 4) / 65536);
+      const max = Math.floor(view.getInt32(axis + 12) / 65536);
+      if (min < 1 || max > 1000 || min > max) throw Error("wght");
+      return { min, max, initial: Math.round(view.getInt32(axis + 8) / 65536) };
+    }
+  }
+  return { min: fixed, max: fixed };
+}
+function previewFace(family, buffer, hash) {
+  const { min, max, initial } = weights(buffer);
+  const entry = Object.values(catalog).find((c) => c.sha256 === hash);
+  const face = new FontFace(family, buffer, {
+    weight: min === max ? String(min) : min + " " + max,
+  });
+  return { face, hash, min, max, initial, name: entry?.name || fontName(buffer) };
+}
+function updateWeight(preview) {
+  const { min, max } = preview || { min: 100, max: 900 };
+  const slider = el("weight");
+  const previous = Number(slider.value);
+  const same = slider.dataset.font === (preview?.hash || "trans");
+  slider.dataset.font = preview?.hash || "trans";
+  slider.min = min;
+  slider.max = max;
+  const initial = preview?.hash === catalog.misans.sha256 ? preview.initial : 400;
+  slider.step = [50, 10, 1].find((step) => [min, max, initial].every((n) => n % step === 0));
+  slider.value = Math.max(min, Math.min(max, same ? previous : initial));
+  slider.disabled = min === max;
+  slider.hidden = min === max;
+  el("hint").textContent =
+    min === max
+      ? t("Одно начертание", "Fixed weight")
+      : min + "–" + max + " · " + t("Только для предпросмотра", "Preview only");
+  slider.oninput();
+}
+async function readFont(command, hash, onProgress) {
+  const small = 196608;
+  let block = onProgress ? 16 * small : small;
   let bytes;
-  for (let offset = 0; !bytes || offset < bytes.length; offset += chunkSize) {
-    const result = await execute(command + " " + offset / chunkSize);
+  for (let offset = 0; !bytes || offset < bytes.length;) {
+    if (!onProgress && bytes)
+      el("note").textContent = Math.floor((100 * offset) / bytes.length) + "%";
+    const suffix = block === small ? "" : " large";
+    const result = await execute(command + " " + offset / block + suffix);
     if (!result.ok) throw failure(result);
     const split = result.out.indexOf("\n");
     const size = Number(result.out.slice(0, split));
-    if (split < 1 || !Number.isInteger(size) || size < 256 || size > 16777216)
+    if (split < 1 || !Number.isInteger(size) || size < 256 ||
+        size > maxFontBytes || (bytes && size !== bytes.length))
       throw Error("size");
     bytes ??= new Uint8Array(size);
-    const part = atob(result.out.slice(split + 1));
-    if (
-      size !== bytes.length ||
-      part.length !== Math.min(chunkSize, size - offset)
-    )
-      throw Error("chunk");
-    for (let i = 0; i < part.length; i++)
-      bytes[offset + i] = part.charCodeAt(i);
+    const length = Math.min(block, size - offset);
+    const data = result.out.slice(split + 1).trim();
+    // Older bridges can truncate a large response. Resume at the same byte.
+    if (data.length !== Math.ceil(length / 3) * 4) {
+      if (block === small) throw Error("chunk");
+      block = small;
+      continue;
+    }
+    const target = bytes.subarray(offset, offset + length);
+    if (target.setFromBase64) {
+      const { read, written } = target.setFromBase64(data);
+      if (written !== length || read !== data.length) throw Error("chunk");
+    } else {
+      const part = atob(data);
+      if (part.length !== length) throw Error("chunk");
+      for (let i = 0; i < length; i++) target[i] = part.charCodeAt(i);
+    }
+    offset += length;
+    if (onProgress) onProgress(offset, size);
   }
   if ((await sha256(bytes.buffer)) !== hash) throw Error("SHA-256");
   return bytes.buffer;
 }
 async function loadActive(hash) {
   if (installed?.hash === hash) return;
-  const buffer = await readFont("preview " + hash, hash);
-  const name = fontName(buffer);
-  const face = new FontFace("Installed", buffer, { weight: "100 900" });
-  await face.load();
-  document.fonts.add(face);
-  installed = { face, hash, name };
+  const bar = el("loading");
+  bar.hidden = false;
+  bar.removeAttribute("value");
+  message(t("Загрузка образца…", "Loading preview…"));
+  const mib = (n) => (n / 1048576).toFixed(1).replace(".", t(",", "."));
+  try {
+    const buffer = await readFont("preview " + hash, hash, (done, total) => {
+      bar.value = Math.floor(100 * done / total);
+      el("note").textContent = bar.value + "% · " + mib(done) +
+        t(" из ", " of ") + mib(total) + t(" МиБ", " MiB");
+    });
+    message(t("Подготовка образца…", "Preparing preview…"));
+    const preview = previewFace("Installed", buffer, hash);
+    await preview.face.load();
+    document.fonts.add(preview.face);
+    installed = preview;
+  } finally {
+    bar.hidden = true;
+  }
 }
 async function probe() {
   const result = await execute("probe");
@@ -397,10 +512,79 @@ async function probe() {
   render();
   if (!state) throw failure(result);
 }
-const catalog = {
-  sans: "44818dcea11c2ca9216cda7728eb981a6afde84f0cb8d8d0e1dc5fa5f481634d",
-};
-for (const id of Object.keys(catalog)) el(id).onclick = () => choose(id);
+function renderCatalog() {
+  const choices = el("choices");
+  choices.replaceChildren();
+  for (const [id, item] of Object.entries(catalog)) {
+    const button = document.createElement("button");
+    button.id = id;
+    const title = document.createElement("b");
+    title.textContent = id === "misans" ? "Xiaomi · MiSans Latin" : item.name;
+    const info = document.createElement("small");
+    const range =
+      item.min === item.max
+        ? item.min + t(" · без кириллицы", " · no Cyrillic")
+        : item.min + "–" + item.max;
+    const bytes = item.archiveSize ?? item.size;
+    const size =
+      bytes >= 1000000
+        ? (bytes / 1000000).toFixed(2) + t(" МБ", " MB")
+        : Math.round(bytes / 1000) + t(" КБ", " KB");
+    info.textContent = range + " · " + size;
+    button.append(title, info);
+    button.onclick = () => choose(id);
+    choices.append(button);
+  }
+}
+const sites = ["oppo", "huawei", "harmonylicense"];
+for (const id of sites) {
+  el(id).onclick = async () => {
+    if (busy) return;
+    lock(true);
+    try {
+      const result = await execute("site " + id);
+      if (!result.ok || /Error:|Exception/.test(result.log))
+        throw failure(result);
+    } catch {
+      el("brandsHelp").textContent = t(
+        "Не удалось открыть сайт. Проверьте браузер и доступ root.",
+        "Could not open the site. Check your browser and root access.",
+      );
+    } finally {
+      lock(false);
+    }
+  };
+}
+el("importFont").onclick = () => el("file").click();
+
+// Only the verified OPPO Sans 4.0 archive layout is supported. No ZIP paths,
+// file names or compressed data are passed to the privileged shell.
+async function extractOppo(file) {
+  const invalid = t(
+    "Нужен оригинальный ZIP OPPO Sans 4.0. Можно также выбрать распакованный TTF.",
+    "Choose the original OPPO Sans 4.0 ZIP or select the extracted TTF.",
+  );
+  if (file.size !== 16361539) throw Error(invalid);
+  const archive = await file.arrayBuffer();
+  if (
+    (await sha256(archive)) !==
+    "412d10fd4ed8447e31eec913a9bd4814816ce9614c12eaae23f77dcb0f54f97d"
+  ) throw Error(invalid);
+  // Raw DEFLATE payload of OPPO_Sans_4.0/OPPO Sans 4.0.ttf.
+  try {
+    const compressed = new Uint8Array(archive, 402, 16358245);
+    const stream = new Blob([compressed]).stream()
+      .pipeThrough(new DecompressionStream("deflate-raw"));
+    const buffer = await new Response(stream).arrayBuffer();
+    if (buffer.byteLength !== 22741096) throw Error(invalid);
+    return buffer;
+  } catch {
+    throw Error(t(
+      "Не удалось распаковать ZIP. Распакуйте архив и выберите OPPO Sans 4.0.ttf.",
+      "Could not extract the ZIP. Unzip it and select OPPO Sans 4.0.ttf.",
+    ));
+  }
+}
 
 async function choose(file) {
   if (!file || busy) return;
@@ -411,16 +595,20 @@ async function choose(file) {
       clearSelection();
       render();
       el("catalog").open = false;
-      message(t("Загрузка…", "Downloading…"), el(id).textContent);
+      window.scrollTo(0, 0);
+      message(t("Загрузка…", "Downloading…"), catalog[id].name);
       await new Promise((resolve) =>
         requestAnimationFrame(() => requestAnimationFrame(resolve)),
       );
-      const data = await readFont("catalog " + id, catalog[id]);
-      file = new File([data], fontName(data) + ".ttf");
+      const data = await readFont("catalog " + id, catalog[id].sha256);
+      if (data.byteLength !== catalog[id].size) throw Error("TTF size");
+      file = new File([data], catalog[id].name + ".ttf");
     }
-    if (!/\.ttf$/i.test(file.name) || file.size < 256 || file.size > 16777216)
-      throw Error(t("Выберите TTF до 16 МиБ.", "Choose a TTF up to 16 MiB."));
-    const buffer = await file.arrayBuffer();
+    const zip = /\.zip$/i.test(file.name);
+    if (!zip && (!/\.ttf$/i.test(file.name) || file.size < 256 || file.size > maxFontBytes))
+      throw Error(t("Выберите TTF до 32 МиБ или ZIP OPPO Sans 4.0.", "Choose a TTF up to 32 MiB or the OPPO Sans 4.0 ZIP."));
+    if (zip) message(t("Распаковка OPPO Sans…", "Extracting OPPO Sans…"));
+    const buffer = zip ? await extractOppo(file) : await file.arrayBuffer();
     const view = new DataView(buffer);
     const count = view.getUint16(4),
       tags = new Set();
@@ -441,23 +629,29 @@ async function choose(file) {
       )
     )
       throw Error(bad);
-    const face = new FontFace("Selected", buffer, { weight: "100 900" });
-    await face.load().catch(() => {
+    const hash = await sha256(buffer);
+    if (zip && hash !== "6c7d5864c661516e1f400d9f21e4297f2e2a0719909691e29607cc4ef484a9f4")
+      throw Error("SHA-256");
+    const preview = previewFace("Selected", buffer, hash);
+    await preview.face.load().catch(() => {
       throw Error(bad);
     });
-    const hash = await sha256(buffer);
     clearSelection();
-    selected = { face, hash, name: file.name, bytes: new Uint8Array(buffer) };
-    document.fonts.add(face);
+    selected = { ...preview, name: zip ? "OPPO Sans 4.0.ttf" : file.name, bytes: new Uint8Array(buffer) };
+    document.fonts.add(preview.face);
 
     render();
     window.scrollTo(0, 0);
   } catch (error) {
     clearSelection();
     render();
-    el("note").textContent = error.message === "SHA-256"
-      ? t("SHA-256 не совпадает. Шрифт отклонён.", "SHA-256 mismatch. Font rejected.")
-      : error.message;
+    el("note").textContent =
+      error.message === "SHA-256"
+        ? t(
+            "SHA-256 не совпадает. Шрифт отклонён.",
+            "SHA-256 mismatch. Font rejected.",
+          )
+        : error.message;
   } finally {
     lock(false);
   }
@@ -565,6 +759,11 @@ function ask(action) {
         "Use only trusted fonts. A damaged font may prevent the phone from booting. ",
       ) + (selected?.name || ""),
   }[action];
+  if (action === "custom" && selected.hash === catalog.titilliumweb.sha256)
+    el("warning").textContent += t(
+      " В этом TTF нет кириллицы.",
+      " This TTF lacks Cyrillic.",
+    );
   modal.showModal();
 }
 el("lang").onclick = () => {

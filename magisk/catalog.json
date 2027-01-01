@@ -1,0 +1,100 @@
+{
+  "sans": {
+    "name": "Medeo Sans",
+    "size": 425060,
+    "min": 100,
+    "max": 900,
+    "url": "https://raw.githubusercontent.com/DNFDEVS/medeo-font/v1.1.0/fonts/MedeoSans/variable/MedeoSans%5Bopsz%2Cwght%5D.ttf",
+    "sha256": "44818dcea11c2ca9216cda7728eb981a6afde84f0cb8d8d0e1dc5fa5f481634d"
+  },
+  "onest": {
+    "name": "Onest",
+    "size": 193056,
+    "min": 100,
+    "max": 900,
+    "url": "https://raw.githubusercontent.com/google/fonts/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/onest/Onest%5Bwght%5D.ttf",
+    "sha256": "966c5c29b4755da84b6854d5c21dd4eaa2420225d0e9874de602de176d4a9f31"
+  },
+  "inter": {
+    "name": "Inter",
+    "size": 876576,
+    "min": 100,
+    "max": 900,
+    "url": "https://raw.githubusercontent.com/google/fonts/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/inter/Inter%5Bopsz%2Cwght%5D.ttf",
+    "sha256": "29160a80ff49ddcab2c97711247e08b1fab27a484a329ce8b813d820dc559031"
+  },
+  "rubik": {
+    "name": "Rubik",
+    "size": 359804,
+    "min": 300,
+    "max": 900,
+    "url": "https://raw.githubusercontent.com/google/fonts/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/rubik/Rubik%5Bwght%5D.ttf",
+    "sha256": "1b3a7437ba2af80e465e773ed60c5036d1ba6ace492d89046dbcf18fb31e4e88"
+  },
+  "manrope": {
+    "name": "Manrope",
+    "size": 164700,
+    "min": 200,
+    "max": 800,
+    "url": "https://raw.githubusercontent.com/google/fonts/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/manrope/Manrope%5Bwght%5D.ttf",
+    "sha256": "3ae11c49db0455a3cc33e37d380f20fdb8c7f8b41dc07625c177e3d87a9d6ae6"
+  },
+  "exo2": {
+    "name": "Exo 2",
+    "size": 303940,
+    "min": 100,
+    "max": 900,
+    "url": "https://raw.githubusercontent.com/google/fonts/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/exo2/Exo2%5Bwght%5D.ttf",
+    "sha256": "205a448676a2586f9c57c25f3d5c58ca8db7e6cf5edf7506783a010c6fe2bfb5"
+  },
+  "notosans": {
+    "name": "Noto Sans",
+    "size": 2049096,
+    "min": 100,
+    "max": 900,
+    "url": "https://raw.githubusercontent.com/google/fonts/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/notosans/NotoSans%5Bwdth%2Cwght%5D.ttf",
+    "sha256": "bfb7bb691513f12e734dc346c03a03f784912432d7e3fa8e56efcf906fe86b3d"
+  },
+  "googlesans": {
+    "name": "Google Sans",
+    "size": 4974940,
+    "min": 400,
+    "max": 700,
+    "url": "https://raw.githubusercontent.com/google/fonts/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/googlesans/GoogleSans%5BGRAD%2Copsz%2Cwght%5D.ttf",
+    "sha256": "d0a87d835a944b8b40d0e82a5651bb59ab97b936a2aeed5946eb57e7b2a3a90a"
+  },
+  "geologica": {
+    "name": "Geologica",
+    "size": 348640,
+    "min": 100,
+    "max": 900,
+    "url": "https://raw.githubusercontent.com/google/fonts/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/geologica/Geologica%5BCRSV%2CSHRP%2Cslnt%2Cwght%5D.ttf",
+    "sha256": "9124d9e88ac6c11d761f35241713a51d68e2c4ebedce0edaca834717a00959ec"
+  },
+  "titilliumweb": {
+    "name": "Titillium Web",
+    "size": 63660,
+    "min": 400,
+    "max": 400,
+    "url": "https://raw.githubusercontent.com/google/fonts/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/titilliumweb/TitilliumWeb-Regular.ttf",
+    "sha256": "7b6b4452c65cc8b8522e92e7d4d4c2e6d7675341ceafd041bb6bd30297517ea5"
+  },
+  "misans": {
+    "name": "MiSans Latin",
+    "size": 481220,
+    "min": 150,
+    "max": 700,
+    "url": "https://hyperos.mi.com/font-download/MiSans_Latin.zip",
+    "sha256": "0e9cd4d867fa61cecd7b6a315bc67a54bee91bd1c693d865cbbcc9e030b051db",
+    "archiveSize": 3480193,
+    "archiveSha256": "d24091ccd409a4152ffcc12cd659c16df9cdcdb4c702d8ae355b321e711f0004"
+  },
+  "golosui": {
+    "name": "Golos UI VF",
+    "size": 106520,
+    "min": 400,
+    "max": 700,
+    "url": "https://raw.githubusercontent.com/vladon/TransSans-OP15/853d8ff6b2890c0c9098ce96d1c3b51e754e85e4/fonts/golos-ui/golos-ui_vf.ttf",
+    "sha256": "eda1d1fe84c93a24fac12a254ba7b2db83f0d9adca4ad67e4a878ec1a778ec86"
+  }
+}

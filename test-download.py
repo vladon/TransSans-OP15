@@ -2,6 +2,7 @@
 
 import hashlib
 import lzma
+import zipfile
 import runpy
 import subprocess
 from pathlib import Path
@@ -82,6 +83,51 @@ class DownloadTests(TestCase):
                 self.assertEqual((root / "calls").read_text().splitlines(),
                                  ["1", "2", "3"] if mode in ("timeout", "retry") else ["1"])
                 (root / "calls").unlink()
+                self.assertFalse(list(root.glob(".ota.*")))
+
+    def test_catalog_download(self):
+        module = Path(__file__).resolve().parent / "magisk"
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            script = root / "download.sh"
+            script.write_text("""
+curl() {
+    echo called >> "$mod/calls"
+    cp "$mod/input" part
+    echo 200
+}
+""" + (module / "download.sh").read_text())
+            good = b"A" * 1024
+            digest = hashlib.sha256(good).hexdigest()
+            (root / "catalog.txt").write_text(f"inter 1024 {digest} https://example.org/font.ttf\n")
+            dest = root / ".catalog"
+            dest.write_bytes(b"previous")
+            for key, data in [("unknown", good), ("inter", b"x"), ("inter", b"B" * 1024), ("inter", good)]:
+                (root / "input").write_bytes(data)
+                result = subprocess.run(["sh", str(script), key], capture_output=True)
+                success = key == "inter" and data == good
+                self.assertEqual(result.returncode == 0, success, result.stderr)
+                self.assertEqual(dest.read_bytes(), good if success else b"previous")
+                self.assertFalse(list(root.glob(".ota.*")))
+            self.assertEqual((root / "calls").read_text().count("called"), 3)
+
+            # A damaged ZIP or unexpected extracted font must leave staging intact.
+            for case in ("bad_zip", "bad_font", "valid"):
+                payload = b"B" * 1024
+                with zipfile.ZipFile(root / "input", "w") as archive:
+                    archive.writestr("MiSans Latin/可变字体/MiSansLatinVF.ttf", payload)
+                    archive.writestr("other.ttf", good)
+                data = (root / "input").read_bytes()
+                if case == "bad_zip":
+                    (root / "input").write_bytes(b"!" + data[1:])
+                expected = good if case == "bad_font" else payload
+                (root / "catalog.txt").write_text(
+                    f"misans 1024 {hashlib.sha256(expected).hexdigest()} https://example.org/font.zip "
+                    f"{len(data)} {hashlib.sha256(data).hexdigest()}\n"
+                )
+                result = subprocess.run(["sh", str(script), "misans"], capture_output=True)
+                self.assertEqual(result.returncode == 0, case == "valid", result.stderr)
+                self.assertEqual(dest.read_bytes(), payload if case == "valid" else good)
                 self.assertFalse(list(root.glob(".ota.*")))
 
     def test_one_font_digest(self):

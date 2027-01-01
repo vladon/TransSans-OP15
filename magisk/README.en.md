@@ -1,4 +1,4 @@
-# TransSans VF for Magisk · v0.3.0
+# TransSans VF for Magisk · v0.4.0
 
 [Installation and screenshots](../README.en.md#magisk-and-webui) · [Русский](README.md)
 
@@ -8,17 +8,40 @@ Both variants require root, Android 17 (API 37) and user 0.
 
 **OxygenOS 17 EX01** — CPH2747 / OP611FL1. We tested the local v0.1.0 build on CPH2747_17.0.2.301(EX01), Magisk Alpha 31100 and KsuWebUI 1.0 (48). The WebUI recognized the ADB installation, restored Roboto and applied TransSans again. After both reboots we checked the OPlus links and font setting. We also verified the More selection visually after reinstalling. The standalone More repair command has only been tested in simulation.
 
-## Installation and recovery
+## Font catalog in v0.4.0
 
-**Download more fonts → Medeo Sans · 425 KB**. In v0.3.0 you can download Medeo Sans with Cyrillic support directly in WebUI. The module fetches just the selected TTF from [DNF’s official repository](https://github.com/DNFDEVS/medeo-font/tree/v1.1.0/fonts/MedeoSans/variable) and checks its [SHA-256](../SOURCE.md) before previewing it. The ZIP contains no fonts. Preview weights from 100 to 900. To install, tap **Apply TTF → Continue** and reboot after the write succeeds. **Cancel selection** returns to the active font preview.
+WebUI downloads Medeo Sans from [DNF](https://github.com/DNFDEVS/medeo-font) and nine more fonts from [Google Fonts](https://github.com/google/fonts). The module checks the file size and SHA-256 against the [catalog](catalog.json) before preview. The ZIP contains no fonts. TransSans VF remains a separate OTA download.
 
-| Download Medeo Sans | Preview at weight 700 | After reboot |
+**Xiaomi · MiSans Latin** downloads the [official Xiaomi archive](https://hyperos.mi.com/font/en/download/) (3.48 MB). The module verifies the archive SHA-256, extracts only MiSansLatinVF.ttf with Cyrillic support and verifies the font SHA-256.
+
+| Fonts | Preview weight |
+|---|---|
+| Medeo Sans, Onest, Inter, Exo 2, Noto Sans, Geologica | 100–900 |
+| Rubik | 300–900 |
+| Manrope | 200–800 |
+| Google Sans, Golos UI VF | 400–700 |
+| Xiaomi MiSans Latin | 150–700 (default 330) |
+| Titillium Web Regular | 400, no Cyrillic |
+
+The slider reads the selected or active TTF’s `wght` axis and affects only the preview. It is disabled for static fonts.
+
+**Golos UI VF** downloads in one tap without a ParaType account. The [repository](../fonts/golos-ui) hosts the original v2.000 TTF from [ParaType](https://store.paratype.ru/catalog/font/pt/golos-ui/vf). The [SIL OFL 1.1 license](../fonts/golos-ui/OFL.txt) is available below the font list in WebUI.
+
+**OPPO Sans 4.0**. Download the [ZIP from OPPO](https://www.coloros.com/article/A00000074/), keep the archive with its license and select it in WebUI. WebUI checks SHA-256 for both the ZIP and extracted TTF before preview (100–700). If the archive changes or WebView cannot decompress it, extract it manually and select a trusted TTF. Other ZIPs are unsupported.
+
+**HarmonyOS Sans**. Review the [Huawei license](https://github.com/openharmony/global_system_resources/blob/c97a915509a875bd29b820e6edcc8a67f9556ddb/LICENSE_Fonts). The button opens the [file on OpenHarmony](https://github.com/openharmony/global_system_resources/blob/c97a915509a875bd29b820e6edcc8a67f9556ddb/fonts/HarmonyOS_Sans.ttf). Download the TTF in your browser, keep the license and select the file in WebUI (40–900).
+
+**Tested on a OnePlus 15 running OxygenOS 17.** We downloaded and previewed all 12 catalog fonts in WebUI, installed OPPO Sans 4.0 from its ZIP and verified that it stayed active after reboot.
+
+| 12-font catalog | Preview progress | OPPO Sans after reboot |
 |:---:|:---:|:---:|
-| ![Download Medeo Sans](../screenshots/en-medeo-catalog.png) | ![Preview at weight 700](../screenshots/en-medeo-700.png) | ![After reboot](../screenshots/en-medeo.png) |
+| ![12-font catalog](../screenshots/v040/en-catalog.png) | ![Preview progress](../screenshots/v040/en-progress.png) | ![OPPO Sans after reboot](../screenshots/v040/en-oppo.png) |
+
+## Installation and recovery
 
 **Download TransSans** retrieves a 1.37 MB [TECNO OTA fragment](../SOURCE.md) from Google over HTTPS using Android curl and Magisk BusyBox. Keep WebUI open. Transient errors trigger up to two retries after 2 and 4 seconds. The module checks SHA-256 before unpacking and again before saving the font. It never flashes firmware. The ZIP contains no font. If a verified copy is active, available in the previous module or saved as `/sdcard/Download/TransSans-VF.ttf`, the installer reuses it.
 
-**Choose TTF** opens the Android file picker. Select a trusted TrueType file up to 16 MiB with TrueType outlines (glyf). Collections, WOFF and CFF fonts are unsupported. The file stays on the phone. The preview and checksum checks cannot guarantee Android will render it correctly. A bad font can prevent booting. Switching fonts keeps the original backup. Restore returns to the state before your first installation.
+**Choose TTF or ZIP** opens the Android file picker. Select a trusted TrueType file up to 32 MiB with TrueType outlines (glyf). Collections, WOFF and CFF fonts are unsupported. The file stays on the phone. The preview and checksum checks cannot guarantee Android will render it correctly. A bad font can prevent booting. Switching fonts keeps the original backup. Restore returns to the state before your first installation.
 
 **Active font.** When you reopen WebUI, the sample uses the installed TTF and displays its name from the font metadata. You can remove the original file from Downloads. If you select another TTF and cancel, the preview returns to the active font.
 
@@ -32,6 +55,7 @@ Both variants require root, Android 17 (API 37) and user 0.
 
 **What we tested on a OnePlus 15 CPH2747 running OxygenOS 17.0.2.301(EX01)**
 
+- **v0.4.0 · catalog and ZIP import.** On a physical phone, we upgraded from v0.3.0 through Magisk. Medeo Sans stayed active. We downloaded and previewed **all 12 catalog fonts** in WebUI. We then selected the official OPPO Sans 4.0 ZIP, previewed weights 400 and 700 and applied the extracted TTF. After reboot, we verified its SHA-256, both OPlus links, the [More selection](../screenshots/v040/oppo-more.png) and the active OPPO Sans preview in WebUI. Rollback data remained intact.
 - **Upgrade to the final v0.3.0 release.** We installed the final v0.3.0 ZIP from GitHub over the v0.3.0 test build using Magisk. **Medeo Sans stayed active after reboot** without needing to be reapplied. We verified the Medeo Sans Regular name and preview in WebUI. Medeo Sans was the only entry under Download more fonts. SHA-256 checksums for the font and rollback data remained unchanged.
 - **Medeo Sans installation in v0.3.0.** We installed a test build over v0.2.1 in Magisk. Noto Serif stayed active. We downloaded Medeo Sans in WebUI, previewed it at weights 400 and 700, then applied it. After rebooting, we checked the system UI, the name and sample in WebUI, both OPlus links and the **More** selection. The installed TTF matched the original byte for byte. Rollback data remained intact. After narrowing the catalog to one font, we tested the download and preview again on the phone.
 - **Magisk upgrade to v0.2.1.** We used Magisk to install the v0.2.1 release ZIP from GitHub over a v0.2.1 test build. The custom font **Noto Serif remained active after reboot** without having to reapply it. We verified the font name and preview in both the English and Russian versions of WebUI. SHA-256 checksums for the font and rollback data remained unchanged.

@@ -35,3 +35,20 @@ In **Download more fonts**, WebUI downloads only the selected TTF from the [upst
 | Path under fonts/ | SHA-256 |
 |---|---|
 | `MedeoSans/variable/MedeoSans[opsz,wght].ttf` | `44818dcea11c2ca9216cda7728eb981a6afde84f0cb8d8d0e1dc5fa5f481634d` |
+
+## WebUI · v0.4.0
+
+[Каталог / Catalog](magisk/catalog.json) · [Golos UI VF и лицензия / font and license](fonts/golos-ui)
+
+Для 12 шрифтов каталога зафиксированы URL, размеры и SHA-256. Девять шрифтов поступают из Google Fonts, Medeo Sans из DNF, Golos UI VF из этого репозитория. Для MiSans Latin модуль проверяет и архив Xiaomi, и извлечённый TTF. Публичный ZIP модуля не содержит шрифтов.
+
+The catalog pins the URL, size and SHA-256 for each of the 12 fonts. Nine come from Google Fonts, Medeo Sans from DNF and Golos UI VF from this repository. For MiSans Latin, the module verifies both the Xiaomi archive and the extracted TTF. The public module ZIP contains no fonts.
+
+### OPPO Sans 4.0
+
+[Архив на сайте OPPO / OPPO download page](https://www.coloros.com/article/A00000074/)
+
+| Local import | Bytes | SHA-256 |
+|---|---:|---|
+| OPPO_Sans_4.0.zip | 16361539 | `412d10fd4ed8447e31eec913a9bd4814816ce9614c12eaae23f77dcb0f54f97d` |
+| OPPO Sans 4.0.ttf | 22741096 | `6c7d5864c661516e1f400d9f21e4297f2e2a0719909691e29607cc4ef484a9f4` |

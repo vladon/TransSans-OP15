@@ -29,6 +29,7 @@ set_perm() { :; }
 with TemporaryDirectory() as tmp:
     work = Path(tmp)
     copytree(root / "magisk", work / "magisk")
+    copytree(root / "fonts/golos-ui", work / "fonts/golos-ui")
     for name in ("build-magisk.py", "device.sh"):
         copy2(root / name, work)
     for file in (work / "device.sh", work / "magisk/customize.sh",
@@ -40,6 +41,7 @@ with TemporaryDirectory() as tmp:
     (work / "TransSans-VF.ttf").write_bytes(font)
     run([executable, "build-magisk.py"], cwd=work, check=True)
     with ZipFile(next(work.glob("*.zip"))) as archive:
+        assert b"Copyright (c) 2018, Paratype Inc" in archive.read("webroot/index.html")
         assert not any(p.lower().endswith((".ttf", ".otf")) for p in archive.namelist())
         for case in ("missing", "invalid", "download", "upgrade", "active", "fallback"):
             target = work / case

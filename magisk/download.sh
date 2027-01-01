@@ -18,13 +18,14 @@ case "${1:-}" in
   '')
     [ -x "$bb" ] || fail 'Magisk BusyBox is required.'
     set -- --max-filesize 1373592 --range 1188666692-1190040283 ;;
-  sans)
-    source=Medeo
-    base=https://raw.githubusercontent.com/DNFDEVS/medeo-font/v1.1.0/fonts
-    url=$base/MedeoSans/variable/MedeoSans%5Bopsz%2Cwght%5D.ttf
-    size=425060
-    set -- --max-filesize "$size" ;;
-  *) exit 2 ;;
+  *)
+    source=Catalog
+    found=false
+    while read -r key size digest url archive_size archive_digest; do
+      if [ "$key" = "$1" ]; then found=true; break; fi
+    done < "$mod/catalog.txt"
+    [ "$found" = true ] || exit 2
+    set -- --max-filesize "${archive_size:-$size}" ;;
 esac
 # Retry transient transport failures and throttling, never bad content or TLS trust errors.
 attempt=1
@@ -41,9 +42,17 @@ while :; do
   sleep "$((attempt * 2))"
   attempt=$((attempt + 1))
 done
-if [ "$source" = Medeo ]; then
+if [ "$source" = Catalog ]; then
+  if [ "$key" = misans ]; then
+    [ "$status" = 200 ] && [ "$(wc -c < part)" -eq "$archive_size" ] &&
+      [ "$(sha256sum part)" = "$archive_digest  part" ] || fail 'MiSans ZIP verification failed.'
+    mv part archive.zip
+    unzip -p archive.zip 'MiSans Latin/可变字体/MiSansLatinVF.ttf' > part ||
+      fail 'MiSans ZIP extraction failed.'
+  fi
   # Private staging only. WebUI checks the pinned digest before parsing.
   [ "$status" = 200 ] && [ "$(wc -c < part)" -eq "$size" ] || fail 'Unexpected font response.'
+  [ "$(sha256sum part)" = "$digest  part" ] || fail "SHA-256 mismatch."
   [ ! -d "$mod/.catalog" ] && [ ! -L "$mod/.catalog" ] || exit 1
   mv -f part "$mod/.catalog"
   exit 0
