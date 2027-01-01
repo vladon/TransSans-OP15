@@ -26,7 +26,7 @@ Both variants require root, Android 17 (API 37) and user 0.
 
 **What we tested on a OnePlus 15 CPH2747 running OxygenOS 17.0.2.301(EX01)**
 
-- **v0.2.1** — We updated the module files in place without rebooting. When we reopened WebUI, both the English and Russian interfaces showed the Noto Serif name and sample. Checksums for the active font and rollback data stayed the same.
+- **Magisk upgrade to v0.2.1.** We used Magisk to install the v0.2.1 release ZIP from GitHub over a v0.2.1 test build. The custom font **Noto Serif remained active after reboot** without having to reapply it. We verified the font name and preview in both the English and Russian versions of WebUI. SHA-256 checksums for the font and rollback data remained unchanged.
 - **v0.2.0 from GitHub** — We used the Android picker to select a copy of the phone’s own `NotoSerif-Regular.ttf` and applied it in WebUI. After rebooting, we checked the system text visually, verified both OPlus links and confirmed that **More** was selected.
 - **v0.2.0 development build** — We restored Roboto, removed v0.1.2, installed the module without a TTF, then downloaded and applied TransSans in WebUI. After rebooting, we verified both OPlus links, the **More** selection and rollback data. Retry tests used simulated network failures.
 
