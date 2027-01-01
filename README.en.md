@@ -22,7 +22,7 @@ Compare the **Display & brightness** heading and the text under **Adaptive tone*
 
 Both methods require root, Android 17 (API 37) and the primary user (0). No region change is required.
 
-**OxygenOS 17** — CPH2747 / OP611FL1. We tested installation and rollback on 17.0.2.301(EX01) with earlier versions. Other EX01 / 11.C builds must pass the same device, SELinux, Roboto and XML checks.
+**OxygenOS 17** — CPH2747 / OP611FL1. We verified the v0.1.1 → v0.1.2 upgrade on a OnePlus 15 running 17.0.2.301(EX01). Other EX01 / 11.C builds must pass the same device, SELinux, Roboto and XML checks.
 
 **Experimental in v0.1.2 · ColorOS 17** — PLK110 / OP60FFL1 only, build `PLK110_17.0.2.301(CN01)`, OTA `PLK110_11.C.86_1860_202611250553`. We compared the CN01 OTA with EX01 and ran offline tests. Installation and rollback on a physical PLK110 remain unverified.
 
@@ -57,6 +57,8 @@ Copy `TransSans-VF.ttf` to the primary user's internal storage in `Download` via
 **Device test.** The local v0.1.0 build completed a TransSans → Roboto → TransSans cycle with two reboots on Magisk Alpha 31100 and KsuWebUI 1.0 (48). Both OPlus links returned to stock and then switched to `Customized-Regular.ttf`. We verified the system text, More selection and WebUI after unlocking.
 
 **Verified v0.1.1 font import on a OnePlus 15** (CPH2747, OxygenOS 17.0.2.301 EX01). During an upgrade from v0.1.0 using the public GitHub ZIP, the installer copied the active font from `/data/format_unclear/font/Customized-Regular.ttf`. The copy matched the original TransSans VF byte for byte. After rebooting, we verified both OPlus links, the **More** selection and the WebUI preview at weights 400 and 700. The rollback data remained intact. We tested imports from the previous module and the Download folder only in offline tests.
+
+**Verified upgrade from v0.1.1 to v0.1.2 on a OnePlus 15** (CPH2747, OxygenOS 17.0.2.301(EX01)). We installed the public Magisk ZIP from GitHub over v0.1.1. After rebooting, TransSans remained active, both OPlus links pointed to `Customized-Regular.ttf`, and **More** stayed selected. The WebUI preview worked at weights 400 and 700. SHA-256 checks confirmed that the font and rollback files were unchanged. We did not repeat the full rollback and reinstall cycle on v0.1.2.
 
 ## USB ADB
 

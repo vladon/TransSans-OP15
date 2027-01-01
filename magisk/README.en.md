@@ -14,6 +14,8 @@ The public v0.1.2 package imports a local TTF during installation. It checks the
 
 **Verified v0.1.1 font import on a OnePlus 15** (CPH2747, OxygenOS 17.0.2.301 EX01). During an upgrade from v0.1.0 using the public GitHub ZIP, the installer copied the active font from `/data/format_unclear/font/Customized-Regular.ttf`. The copy matched the original TransSans VF byte for byte. After rebooting, we verified both OPlus links, the **More** selection and the WebUI preview at weights 400 and 700. The rollback data remained intact. We tested imports from the previous module and the Download folder only in offline tests.
 
+**Verified upgrade from v0.1.1 to v0.1.2 on a OnePlus 15** (CPH2747, OxygenOS 17.0.2.301(EX01)). We installed the public Magisk ZIP from GitHub over v0.1.1. After rebooting, TransSans remained active, both OPlus links pointed to `Customized-Regular.ttf`, and **More** stayed selected. The WebUI preview worked at weights 400 and 700. SHA-256 checks confirmed that the font and rollback files were unchanged. We did not repeat the full rollback and reinstall cycle on v0.1.2.
+
 If the WebUI keeps loading, check the KsuWebUI root grant in Magisk. After granting access, force-stop KsuWebUI and tap **Action** again. The slider changes the preview only.
 
 The module shares `device.sh` and the rollback files with the ADB workflow. Both change `/data/format_unclear/font/Customized-Regular.ttf` and `System.current_typeface`. Disabling or removing the module leaves the font in place. To undo the change, restore in WebUI, reboot and check the result before removing the module.
