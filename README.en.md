@@ -46,7 +46,9 @@ Copy `TransSans-VF.ttf` to the primary user's internal storage in `Download` via
 |:---:|:---:|:---:|
 | ![Apply TransSans](screenshots/webui-ready.png) | ![TransSans active](screenshots/webui-active.png) | ![Font links, marker and backup](screenshots/webui-diagnostics.png) |
 
-**Device test.** The local v0.1.0 build completed a TransSans → Roboto → TransSans cycle with two reboots on Magisk Alpha 31100 and KsuWebUI 1.0 (48). Both OPlus links returned to stock and then switched to `Customized-Regular.ttf`. We verified the system text, More selection and WebUI after unlocking. Version 0.1.1 changes how the ZIP imports the TTF. We tested that import offline and have not installed the new package on the phone.
+**Device test.** The local v0.1.0 build completed a TransSans → Roboto → TransSans cycle with two reboots on Magisk Alpha 31100 and KsuWebUI 1.0 (48). Both OPlus links returned to stock and then switched to `Customized-Regular.ttf`. We verified the system text, More selection and WebUI after unlocking.
+
+**Verified v0.1.1 font import on a OnePlus 15** (CPH2747, OxygenOS 17.0.2.301 EX01). During an upgrade from v0.1.0 using the public GitHub ZIP, the installer copied the active font from `/data/format_unclear/font/Customized-Regular.ttf`. The copy matched the original TransSans VF byte for byte. After rebooting, we verified both OPlus links, the **More** selection and the WebUI preview at weights 400 and 700. The rollback data remained intact. We tested imports from the previous module and the Download folder only in offline tests.
 
 ## USB ADB
 

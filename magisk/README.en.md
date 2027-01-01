@@ -6,7 +6,9 @@ The target is a rooted OnePlus 15 CPH2747 / OP611FL1 running OxygenOS 17 EX01, A
 
 ## Installation and recovery
 
-The public v0.1.1 package imports a local TTF during installation. It checks the active OxygenOS file, the previous module and `/sdcard/Download/TransSans-VF.ttf` in order. Only a file matching the expected size and SHA-256 is accepted. We tested the import offline. The phone test used a local ZIP containing the font.
+The public v0.1.1 package imports a local TTF during installation. It checks the active OxygenOS file, the previous module and `/sdcard/Download/TransSans-VF.ttf` in order. Only a file matching the expected size and SHA-256 is accepted.
+
+**Verified v0.1.1 font import on a OnePlus 15** (CPH2747, OxygenOS 17.0.2.301 EX01). During an upgrade from v0.1.0 using the public GitHub ZIP, the installer copied the active font from `/data/format_unclear/font/Customized-Regular.ttf`. The copy matched the original TransSans VF byte for byte. After rebooting, we verified both OPlus links, the **More** selection and the WebUI preview at weights 400 and 700. The rollback data remained intact. We tested imports from the previous module and the Download folder only in offline tests.
 
 If the WebUI keeps loading, check the KsuWebUI root grant in Magisk. After granting access, force-stop KsuWebUI and tap **Action** again. The slider changes the preview only.
 
