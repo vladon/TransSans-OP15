@@ -1,6 +1,6 @@
 # TransSans VF · OnePlus 15
 
-[English guide](README.en.md) · [Исследование OxygenOS 17](RESEARCH.md) · [Источник шрифта и проверка данных](SOURCE.md)
+[English guide](README.en.md) · [Исследование OxygenOS 17](RESEARCH.md) · [Источник шрифта и проверка данных](SOURCE.md) · [简体中文](README.zh-CN.md)
 
 Установите **TransSans VF 1.04, один из 12 шрифтов каталога или свой TTF** на OnePlus 15 с root через Magisk WebUI. Компьютер и смена региона не нужны. Для TransSans также доступна установка через USB ADB. Оба способа используют каталог пользовательских шрифтов OPlus и не затрагивают системные разделы.
 
@@ -8,7 +8,11 @@
 
 **Обсуждение** · [4PDA на русском](https://4pda.to/forum/index.php?showtopic=1115315&st=1840#entry146757164) · [XDA Forums на английском](https://xdaforums.com/t/root-transsans-vf-from-tecno-pova-7-for-oneplus-15-oxygenos-17-coloros-17.4816061/)
 
-[Скачать Magisk ZIP v0.4.0](https://github.com/vladon/TransSans-OP15/releases/download/v0.4.0/TransSans-OP15-Magisk-v0.4.0.zip) · [Установка на телефоне](#magisk-и-webui) · [Установка через ADB](#usb-adb)
+[Скачать Magisk ZIP v0.4.1](https://github.com/vladon/TransSans-OP15/releases/download/v0.4.1/TransSans-OP15-Magisk-v0.4.1.zip) · [Установка на телефоне](#magisk-и-webui) · [Установка через ADB](#usb-adb)
+
+## Обновления через Magisk · v0.4.1
+
+Если установлена v0.4.0 или более ранняя версия, один раз установите [ZIP v0.4.1](https://github.com/vladon/TransSans-OP15/releases/download/v0.4.1/TransSans-OP15-Magisk-v0.4.1.zip) поверх неё через Magisk и перезагрузитесь. Начиная с v0.4.1 Magisk проверяет наличие новых версий по `updateJson`. Установку подтверждаете вы. Менять активный шрифт при обновлении не требуется.
 
 ## Что нового в v0.4.0
 
@@ -40,9 +44,9 @@
 
 ## Magisk и WebUI
 
-[Релиз и SHA-256](https://github.com/vladon/TransSans-OP15/releases/tag/v0.4.0) · [Сборка и тесты](magisk/README.md)
+[Релиз и SHA-256](https://github.com/vladon/TransSans-OP15/releases/tag/v0.4.1) · [Сборка и тесты](magisk/README.md)
 
-1. Установите [KsuWebUIStandalone](https://github.com/KOWX712/KsuWebUIStandalone/releases). В Magisk выберите «Модули» → «Установить из хранилища», укажите `TransSans-OP15-Magisk-v0.4.0.zip` и перезагрузите телефон. Установка ZIP сохраняет активный шрифт.
+1. Установите [KsuWebUIStandalone](https://github.com/KOWX712/KsuWebUIStandalone/releases). В Magisk выберите «Модули» → «Установить из хранилища», укажите `TransSans-OP15-Magisk-v0.4.1.zip` и перезагрузите телефон. Установка ZIP сохраняет активный шрифт.
 2. Нажмите «Действие» в карточке модуля. Предоставьте KsuWebUI root в Magisk. На русском языке системы WebUI откроется по-русски, на остальных — по-английски. Для переключения нажмите **EN** или **RU**. Если используете шрифт Theme Store, сначала выберите Default font и закройте магазин.
 3. Выберите один из вариантов ниже и проверьте образец. Ползунок меняет насыщенность только в предпросмотре. У статического шрифта может быть одно начертание.
 4. Нажмите «Применить TransSans» или «Применить TTF» → «Продолжить». После успешной записи перезагрузитесь, откройте WebUI и нажмите «Проверить». В настройках шрифта должен быть выделен **More**.
@@ -134,3 +138,7 @@ python3 test-magisk.py
 ```
 
 Тесты работают с синтетическими данными без телефона и сети. Они не эмулируют загрузку Android. Перед публикацией диагностических сообщений удаляйте серийный номер и личные данные.
+
+## Лицензия
+
+Собственный код проекта распространяется по [лицензии MIT](LICENSE). На шрифты действуют лицензии их правообладателей. [Golos UI VF](fonts/golos-ui/OFL.txt) распространяется по SIL OFL 1.1. [Источники и проверка файлов](SOURCE.md).

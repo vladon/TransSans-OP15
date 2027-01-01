@@ -16,6 +16,7 @@ files = {name: (module / name).read_bytes() for name in (
     "module.prop", "action.sh", "control.sh", "customize.sh", "download.sh", "cluster.awk",
     "webroot/index.html", "webroot/style.css", "webroot/app.js",
 )}
+files["LICENSE"] = (root / "LICENSE").read_bytes()
 # Generate both consumers from the same pinned list. No URLs from WebUI.
 catalog = json.loads((module / "catalog.json").read_text())
 golos = root / "fonts/golos-ui"

@@ -1,5 +1,6 @@
 """Build a public ZIP in a clean tree and exercise its installer offline."""
 from hashlib import sha256
+import json
 from pathlib import Path
 from shutil import copy2, copytree
 from subprocess import run
@@ -30,7 +31,7 @@ with TemporaryDirectory() as tmp:
     work = Path(tmp)
     copytree(root / "magisk", work / "magisk")
     copytree(root / "fonts/golos-ui", work / "fonts/golos-ui")
-    for name in ("build-magisk.py", "device.sh"):
+    for name in ("build-magisk.py", "device.sh", "LICENSE"):
         copy2(root / name, work)
     for file in (work / "device.sh", work / "magisk/customize.sh",
                  work / "magisk/control.sh", work / "magisk/download.sh"):
@@ -41,6 +42,20 @@ with TemporaryDirectory() as tmp:
     (work / "TransSans-VF.ttf").write_bytes(font)
     run([executable, "build-magisk.py"], cwd=work, check=True)
     with ZipFile(next(work.glob("*.zip"))) as archive:
+        props = dict(row.split("=", 1) for row in archive.read("module.prop").decode().splitlines())
+        repo = "https://github.com/vladon/TransSans-OP15"
+        assert props["updateJson"] == repo + "/releases/latest/download/update.json"
+        version = props["version"]
+        manifest = json.loads((root / "update.json").read_text())
+        assert type(manifest["versionCode"]) is int
+        assert manifest == {
+            "version": version,
+            "versionCode": int(props["versionCode"]),
+            "zipUrl": f"{repo}/releases/download/{version}/{Path(archive.filename).name}",
+            "changelog": f"https://raw.githubusercontent.com/vladon/TransSans-OP15/{version}/CHANGELOG.md",
+        }
+        assert version in (root / "CHANGELOG.md").read_text().splitlines()[0]
+        assert archive.read("LICENSE") == (root / "LICENSE").read_bytes()
         assert b"Copyright (c) 2018, Paratype Inc" in archive.read("webroot/index.html")
         assert not any(p.lower().endswith((".ttf", ".otf")) for p in archive.namelist())
         for case in ("missing", "invalid", "download", "upgrade", "active", "fallback"):

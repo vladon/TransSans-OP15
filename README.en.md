@@ -1,6 +1,6 @@
 # TransSans VF for OnePlus 15
 
-[Русский](README.md) · [OxygenOS 17 research](RESEARCH.en.md) · [Font source and verification](SOURCE.md)
+[Русский](README.md) · [OxygenOS 17 research](RESEARCH.en.md) · [Font source and verification](SOURCE.md) · [简体中文](README.zh-CN.md)
 
 Install **TransSans VF 1.04, any of 12 catalog fonts or your own TTF** on a rooted OnePlus 15 from Magisk WebUI. No computer or region change is needed. USB ADB remains available for TransSans. Both methods use the OPlus custom font directory and leave system partitions unchanged.
 
@@ -8,7 +8,11 @@ Install **TransSans VF 1.04, any of 12 catalog fonts or your own TTF** on a root
 
 **Discussion** · [XDA Forums in English](https://xdaforums.com/t/root-transsans-vf-from-tecno-pova-7-for-oneplus-15-oxygenos-17-coloros-17.4816061/) · [4PDA in Russian](https://4pda.to/forum/index.php?showtopic=1115315&st=1840#entry146757164)
 
-[Download Magisk ZIP v0.4.0](https://github.com/vladon/TransSans-OP15/releases/download/v0.4.0/TransSans-OP15-Magisk-v0.4.0.zip) · [Install v0.4.0 on your phone](#magisk-and-webui) · [Install via ADB](#usb-adb)
+[Download Magisk ZIP v0.4.1](https://github.com/vladon/TransSans-OP15/releases/download/v0.4.1/TransSans-OP15-Magisk-v0.4.1.zip) · [Install v0.4.1 on your phone](#magisk-and-webui) · [Install via ADB](#usb-adb)
+
+## Magisk updates · v0.4.1
+
+If you are running v0.4.0 or earlier, install the [v0.4.1 ZIP](https://github.com/vladon/TransSans-OP15/releases/download/v0.4.1/TransSans-OP15-Magisk-v0.4.1.zip) over it in Magisk once and reboot. From v0.4.1, Magisk checks for new releases via `updateJson`. You decide when to install them. You can keep your active font during an upgrade.
 
 ## What’s new in v0.4.0
 
@@ -40,9 +44,9 @@ Before applying the font, tap **Check** in WebUI or `bash TransSans-ADB.sh check
 
 ## Magisk and WebUI
 
-[Release and SHA-256](https://github.com/vladon/TransSans-OP15/releases/tag/v0.4.0) · [Build and tests](magisk/README.en.md)
+[Release and SHA-256](https://github.com/vladon/TransSans-OP15/releases/tag/v0.4.1) · [Build and tests](magisk/README.en.md)
 
-1. Install [KsuWebUIStandalone](https://github.com/KOWX712/KsuWebUIStandalone/releases). In Magisk, choose **Modules → Install from storage**, select `TransSans-OP15-Magisk-v0.4.0.zip` and reboot. Installing the ZIP leaves the active font unchanged.
+1. Install [KsuWebUIStandalone](https://github.com/KOWX712/KsuWebUIStandalone/releases). In Magisk, choose **Modules → Install from storage**, select `TransSans-OP15-Magisk-v0.4.1.zip` and reboot. Installing the ZIP leaves the active font unchanged.
 2. Tap **Action** on the module card. Grant KsuWebUI root access in Magisk. The interface follows the device language (Russian or English, with English as the fallback). Tap **RU** or **EN** to switch. If you use a Theme Store font, select Default font and close the store before continuing.
 3. Choose a font source below. Check the preview. The weight slider affects only the sample. Static fonts may show just one weight.
 4. Tap **Apply TransSans** or **Apply TTF**, then **Continue**. After a successful write, reboot, open WebUI and tap **Check**. Verify **More** in Font settings.
@@ -108,3 +112,7 @@ Type `install` to confirm. Check `bash TransSans-ADB.sh status` in a second term
 Run check after each OTA. If only the More marker is missing, run install again with the verified TTF and skip reboot. To undo, run `bash TransSans-ADB.sh restore`, confirm with `restore`, then `reboot`. A later font replacement blocks rollback. The setting is restored only if it still carries our marker. Keep .transsans-* backups intact. If an operation fails, inspect status before rebooting. Do not bypass compatibility checks.
 
 Run `python3 test-download.py`, `python3 test-transsans.py` and `python3 test-magisk.py` offline. No phone or proprietary font is needed.
+
+## License
+
+The original project code is available under the [MIT License](LICENSE). Fonts retain their respective licenses. [Golos UI VF](fonts/golos-ui/OFL.txt) is distributed under SIL OFL 1.1. See [font sources and verification](SOURCE.md).

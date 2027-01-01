@@ -1,4 +1,6 @@
-# TransSans VF for Magisk · v0.4.0
+# TransSans VF for Magisk · v0.4.1
+
+[简体中文](../README.zh-CN.md)
 
 [Installation and screenshots](../README.en.md#magisk-and-webui) · [Русский](README.md)
 
@@ -7,6 +9,10 @@ Both variants require root, Android 17 (API 37) and user 0.
 **Experimental since v0.1.2 · ColorOS 17** — PLK110 / OP60FFL1 only, build `PLK110_17.0.2.301(CN01)`, OTA `PLK110_11.C.86_1860_202611250553`. We compared the CN01 OTA with EX01 and ran offline tests. Installation and rollback on a physical PLK110 remain unverified.
 
 **OxygenOS 17 EX01** — CPH2747 / OP611FL1. We tested the local v0.1.0 build on CPH2747_17.0.2.301(EX01), Magisk Alpha 31100 and KsuWebUI 1.0 (48). The WebUI recognized the ADB installation, restored Roboto and applied TransSans again. After both reboots we checked the OPlus links and font setting. We also verified the More selection visually after reinstalling. The standalone More repair command has only been tested in simulation.
+
+## Magisk updates · v0.4.1
+
+If you are running v0.4.0 or earlier, install the [v0.4.1 ZIP](https://github.com/vladon/TransSans-OP15/releases/download/v0.4.1/TransSans-OP15-Magisk-v0.4.1.zip) over it in Magisk once and reboot. From v0.4.1, Magisk checks for new releases via `updateJson`. You decide when to install them. You can keep your active font during an upgrade.
 
 ## Font catalog in v0.4.0
 
