@@ -1,6 +1,6 @@
 id=transsans_op15
 name=TransSans VF • OnePlus 15
-version=v0.2.0
-versionCode=200
+version=v0.2.1
+versionCode=201
 author=vladon
 description=OxygenOS 17 EX01 • ColorOS 17 PLK110 C.86 (experimental) • Download TransSans in WebUI. Restore in WebUI before removal. Disabling does not revert the font.

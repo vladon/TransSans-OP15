@@ -10,6 +10,7 @@ let busy = false,
   serial = 0,
   pending,
   selected,
+  installed,
   active = "",
   state = "",
   missing = true,
@@ -51,7 +52,7 @@ function execute(command) {
   return new Promise((resolve, reject) => {
     // Only literal operations, digests, byte offsets and Base64 reach the root bridge.
     if (
-      !/^(?:probe|download|install|repair|restore|(?:begin|discard|custom) [a-f0-9]{64}|chunk [a-f0-9]{64} [0-9]+ [A-Za-z0-9+/=]{1,65536})$/.test(
+      !/^(?:preview [a-f0-9]{64} [0-9]{1,2}|probe|download|install|repair|restore|(?:begin|discard|custom) [a-f0-9]{64}|chunk [a-f0-9]{64} [0-9]+ [A-Za-z0-9+/=]{1,65536})$/.test(
         command,
       )
     )
@@ -120,8 +121,6 @@ function lock(value) {
 function clearSelection() {
   if (selected) document.fonts.delete(selected.face);
   selected = null;
-  el("preview").classList.remove("custom");
-  el("name").textContent = "TransSans VF";
 }
 function render() {
   const custom = active === "custom";
@@ -131,7 +130,15 @@ function render() {
     : build.startsWith("CPH2747_")
       ? "OxygenOS 17"
       : "Android 17";
-  el("preview").hidden = !selected && (missing || !state);
+  const current = custom && !selected && installed;
+  el("preview").classList.toggle("custom", !!selected);
+  el("preview").classList.toggle("active-font", !!current);
+  el("name").textContent =
+    selected?.name ||
+    (custom
+      ? current?.name || t("Пользовательский TTF", "Custom TTF")
+      : "TransSans VF");
+  el("preview").hidden = !selected && (!state || (custom ? !current : missing));
   el("download").hidden = !available || !missing || !!selected;
   el("pick").hidden = !available;
   el("reset").hidden = !selected;
@@ -264,6 +271,89 @@ function failure(result) {
         ),
   );
 }
+async function sha256(buffer) {
+  const digest = await crypto.subtle.digest("SHA-256", buffer);
+  return Array.from(new Uint8Array(digest), (n) =>
+    n.toString(16).padStart(2, "0"),
+  ).join("");
+}
+
+// The Android filename is always Customized-Regular.ttf. Prefer the font's
+// Unicode full name (ID 4), then family name (16 or 1) for older imports.
+function fontName(buffer) {
+  const data = new DataView(buffer);
+  const u16 = (n) => data.getUint16(n);
+  for (let i = 0; i < u16(4); i++) {
+    const entry = 12 + 16 * i;
+    if (data.getUint32(entry) !== 0x6e616d65) continue;
+    const offset = data.getUint32(entry + 8),
+      size = data.getUint32(entry + 12);
+    if (size < 6 || offset + size > buffer.byteLength) return "";
+    const strings = u16(offset + 4),
+      count = u16(offset + 2);
+    if (6 + count * 12 > strings || strings > size) return "";
+    let best = "",
+      score = 0;
+    for (let j = 0; j < count; j++) {
+      const rec = offset + 6 + 12 * j;
+      const platform = u16(rec),
+        encoding = u16(rec + 2),
+        id = u16(rec + 6);
+      if (platform !== 0 && !(platform === 3 && [0, 1, 10].includes(encoding)))
+        continue;
+      const rank = { 4: 6, 16: 4, 1: 2 }[id] || 0;
+      const priority = rank + (u16(rec + 4) === 0x0409 ? 1 : 0);
+      const start = strings + u16(rec + 10),
+        length = u16(rec + 8);
+      if (
+        !rank ||
+        priority <= score ||
+        length % 2 ||
+        length > 512 ||
+        start + length > size
+      )
+        continue;
+      const name = new TextDecoder("utf-16be")
+        .decode(new Uint8Array(buffer, offset + start, length))
+        .replace(/[\x00-\x1f\x7f\u202a-\u202e\u2066-\u2069]/g, "")
+        .trim();
+      if (name) {
+        best = name;
+        score = priority;
+      }
+    }
+    return best;
+  }
+  return "";
+}
+async function loadActive(hash) {
+  if (installed?.hash === hash) return;
+  const chunkSize = 196608;
+  let bytes;
+  for (let offset = 0; !bytes || offset < bytes.length; offset += chunkSize) {
+    const result = await execute("preview " + hash + " " + offset / chunkSize);
+    if (!result.ok) throw Error("preview");
+    const split = result.out.indexOf("\n");
+    const size = Number(result.out.slice(0, split));
+    if (split < 1 || !Number.isInteger(size) || size < 256 || size > 16777216)
+      throw Error("size");
+    bytes ??= new Uint8Array(size);
+    const part = atob(result.out.slice(split + 1));
+    if (
+      size !== bytes.length ||
+      part.length !== Math.min(chunkSize, size - offset)
+    )
+      throw Error("chunk");
+    for (let i = 0; i < part.length; i++)
+      bytes[offset + i] = part.charCodeAt(i);
+  }
+  if ((await sha256(bytes.buffer)) !== hash) throw Error("SHA-256");
+  const name = fontName(bytes.buffer);
+  const face = new FontFace("Installed", bytes.buffer, { weight: "100 900" });
+  await face.load();
+  document.fonts.add(face);
+  installed = { face, hash, name };
+}
 async function probe() {
   const result = await execute("probe");
   const lines = result.out.split(/\r?\n/);
@@ -276,6 +366,23 @@ async function probe() {
   el("restore").hidden = field("BACKUP") !== "available";
   state = result.ok ? field("STATE") : "";
   el("log").textContent = result.log;
+  const hash = field("ACTIVE_SHA");
+  if (installed && (active !== "custom" || installed.hash !== hash)) {
+    document.fonts.delete(installed.face);
+    installed = null;
+  }
+  if (state && active === "custom") {
+    try {
+      await loadActive(hash);
+    } catch {
+      el("log").textContent +=
+        "\n" +
+        t(
+          "Не удалось загрузить образец активного TTF.",
+          "Could not load the active TTF preview.",
+        );
+    }
+  }
   render();
   if (!state) throw failure(result);
 }
@@ -310,15 +417,11 @@ async function choose(file) {
     await face.load().catch(() => {
       throw Error(bad);
     });
-    const hash = Array.from(
-      new Uint8Array(await crypto.subtle.digest("SHA-256", buffer)),
-      (n) => n.toString(16).padStart(2, "0"),
-    ).join("");
+    const hash = await sha256(buffer);
     clearSelection();
     selected = { face, hash, name: file.name, bytes: new Uint8Array(buffer) };
     document.fonts.add(face);
-    el("name").textContent = file.name;
-    el("preview").classList.add("custom");
+
     render();
     window.scrollTo(0, 0);
   } catch (error) {

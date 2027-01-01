@@ -194,6 +194,10 @@ for props, web, start in product((mock, cn), (False, True), cases):
             upload()
             execute(f"custom {token}")
             assert f.read_bytes() == custom and "FILE=custom" in execute("probe")
+            size, encoded = execute(f"preview {token} 0").splitlines()
+            assert int(size) == len(custom) and base64.b64decode(encoded) == custom
+            execute(f"preview {token} 1", False)
+            execute(f"preview {'0'*64} 0", False)
             f.write_bytes(b"outside change")
             execute("restore", False)
             f.write_bytes(custom)

@@ -190,3 +190,8 @@ dialog::backdrop {
 #sample {
   white-space: pre-line;
 }
+
+.active-font #sample,
+.active-font #digits {
+  font-family: Installed, sans-serif;
+}

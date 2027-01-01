@@ -8,7 +8,7 @@ Install **TransSans VF 1.04 or your own TTF** on a rooted OnePlus 15 from Magisk
 
 **Discussion** · [XDA Forums in English](https://xdaforums.com/t/root-transsans-vf-from-tecno-pova-7-for-oneplus-15-oxygenos-17-coloros-17.4816061/) · [4PDA in Russian](https://4pda.to/forum/index.php?showtopic=1115315&st=1840#entry146757164)
 
-[Download Magisk ZIP v0.2.0](https://github.com/vladon/TransSans-OP15/releases/download/v0.2.0/TransSans-OP15-Magisk-v0.2.0.zip) · [Install v0.2.0 on your phone](#magisk-and-webui) · [Install via ADB](#usb-adb)
+[Download Magisk ZIP v0.2.1](https://github.com/vladon/TransSans-OP15/releases/download/v0.2.1/TransSans-OP15-Magisk-v0.2.1.zip) · [Install v0.2.1 on your phone](#magisk-and-webui) · [Install via ADB](#usb-adb)
 
 ## Screenshots
 
@@ -32,9 +32,9 @@ Before applying the font, tap **Check** in WebUI or `bash TransSans-ADB.sh check
 
 ## Magisk and WebUI
 
-[Release and SHA-256](https://github.com/vladon/TransSans-OP15/releases/tag/v0.2.0) · [Build and tests](magisk/README.en.md)
+[Release and SHA-256](https://github.com/vladon/TransSans-OP15/releases/tag/v0.2.1) · [Build and tests](magisk/README.en.md)
 
-1. Install [KsuWebUIStandalone](https://github.com/KOWX712/KsuWebUIStandalone/releases). In Magisk, choose **Modules → Install from storage**, select `TransSans-OP15-Magisk-v0.2.0.zip` and reboot. Installing the ZIP leaves the active font unchanged.
+1. Install [KsuWebUIStandalone](https://github.com/KOWX712/KsuWebUIStandalone/releases). In Magisk, choose **Modules → Install from storage**, select `TransSans-OP15-Magisk-v0.2.1.zip` and reboot. Installing the ZIP leaves the active font unchanged.
 2. Tap **Action** on the module card. Grant KsuWebUI root access in Magisk. The interface follows the device language (Russian or English, with English as the fallback). Tap **RU** or **EN** to switch. If you use a Theme Store font, select Default font and close the store before continuing.
 3. Choose one of the two options below. Check the preview. The weight slider affects only the sample. Static fonts may show just one weight.
 4. Tap **Apply TransSans** or **Apply TTF**, then **Continue**. After a successful write, reboot, open WebUI and tap **Check**. Verify **More** in Font settings.
@@ -44,11 +44,21 @@ Before applying the font, tap **Check** in WebUI or `bash TransSans-ADB.sh check
 
 **Choose TTF** opens the Android file picker. Select a trusted TrueType file up to 16 MiB with TrueType outlines (glyf). Collections, WOFF and CFF fonts are unsupported. The file stays on the phone. The preview and checksum checks cannot guarantee Android will render it correctly. A bad font can prevent booting. Switching fonts keeps the original backup. Restore returns to the state before your first installation.
 
-| Font source | TransSans at 700 | Local TTF preview |
-|:---:|:---:|:---:|
-| ![Font source](screenshots/en-start.png) | ![TransSans at 700](screenshots/en-ready.png) | ![Local TTF preview](screenshots/en-selected.png) |
+**Active font in v0.2.1.** When you reopen WebUI, the sample uses the installed TTF and displays its name from the font metadata. You can remove the original file from Downloads. If you select another TTF and cancel, the preview returns to the active font.
 
-**What we tested on a OnePlus 15 CPH2747 running OxygenOS 17.0.2.301(EX01).** On a development build of v0.2.0 we restored Roboto, removed v0.1.2, installed without a TTF, downloaded TransSans in WebUI and applied it. After reboot we verified both OPlus links, the More selection and rollback data. We tested the bilingual UI, Android picker and byte-for-byte TTF transfer on the phone using an isolated directory. We did not boot with a third-party TTF. Automatic retries were tested with simulated network failures.
+| Font source | TransSans at weight 700 |
+|:---:|:---:|
+| ![Font source](screenshots/en-start.png) | ![TransSans at weight 700](screenshots/en-ready.png) |
+
+| Selected TTF before applying | Active Noto Serif after reopening WebUI |
+|:---:|:---:|
+| ![Selected TTF before applying](screenshots/en-selected.png) | ![Active Noto Serif after reopening WebUI](screenshots/en-active.png) |
+
+**What we tested on a OnePlus 15 CPH2747 running OxygenOS 17.0.2.301(EX01)**
+
+- **v0.2.1** — We updated the module files in place without rebooting. When we reopened WebUI, both the English and Russian interfaces showed the Noto Serif name and sample. Checksums for the active font and rollback data stayed the same.
+- **v0.2.0 from GitHub** — We used the Android picker to select a copy of the phone’s own `NotoSerif-Regular.ttf` and applied it in WebUI. After rebooting, we checked the system text visually, verified both OPlus links and confirmed that **More** was selected.
+- **v0.2.0 development build** — We restored Roboto, removed v0.1.2, installed the module without a TTF, then downloaded and applied TransSans in WebUI. After rebooting, we verified both OPlus links, the **More** selection and rollback data. Retry tests used simulated network failures.
 
 ## USB ADB
 

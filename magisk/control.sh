@@ -6,7 +6,7 @@ export PATH=/system/bin:/system/xbin
 mod=/data/adb/modules/transsans_op15
 [ "$(id -u)" = 0 ] || { echo 'Предоставьте WebUI доступ root.'; exit 1; }
 case "${1:-}" in
-  probe|download|install|repair|restore|begin|chunk|custom|discard) ;;
+  probe|preview|download|install|repair|restore|begin|chunk|custom|discard) ;;
   *) exit 2 ;;
 esac
 [ "$(am get-current-user)" = 0 ] && [ "$(getprop sys.boot_completed)" = 1 ] ||
@@ -14,6 +14,29 @@ esac
 lock=/dev/.transsans_op15.lock
 mkdir "$lock" 2>/dev/null || { echo 'Не удалось взять блокировку. Проверьте, не идёт ли другая операция.'; exit 1; }
 trap 'rmdir "$lock"' EXIT
+# Read the managed font in bounded chunks without staging a webroot copy.
+if [ "$1" = preview ]; then
+  case "${2:-}" in ''|*[!a-f0-9]*) exit 2 ;; esac
+  case "${3:-}" in ''|*[!0-9]*) exit 2 ;; esac
+  [ "${#2}" = 64 ] && [ "$3" -lt 86 ] || exit 2
+  dir=/data/format_unclear/font
+  font="$dir/Customized-Regular.ttf"
+  [ "$(readlink -f "$font")" = "$font" ] && [ -f "$font" ] || exit 1
+  managed=false
+  for receipt in "$dir/.transsans-sha256" "$dir/.transsans-pending"; do
+    if [ -f "$receipt" ] && [ ! -L "$receipt" ] &&
+       [ "$(stat -c '%u:%a' "$receipt")" = 0:600 ] && [ "$(cat "$receipt")" = "$2" ]; then
+      managed=true
+    fi
+  done
+  [ "$managed" = true ] || exit 1
+  size=$(wc -c < "$font")
+  [ "$size" -gt 0 ] && [ "$size" -le 16777216 ] || exit 1
+  [ "$(( $3 * 196608 ))" -lt "$size" ] || exit 1
+  echo "$size"
+  dd if="$font" bs=196608 skip="$3" count=1 2>/dev/null | base64 | tr -d '\n'
+  exit 0
+fi
 if [ "$1" != probe ] && [ "$1" != restore ] && [ "$1" != discard ]; then
   [ ! -e "$mod/disable" ] && [ ! -e "$mod/remove" ] && [ ! -d /data/adb/modules_update/transsans_op15 ] ||
     { echo 'Модуль отключён или ожидает перезагрузки.'; exit 1; }

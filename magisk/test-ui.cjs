@@ -122,6 +122,85 @@ const directory = require("node:path").resolve(process.argv[2]);
     assert(await page.isVisible("#install"));
     assert(await page.isHidden("#download"));
     console.log("PASS download, retry and preview");
+    // Use a real local TTF and emulate the Android root bridge, including
+    // multi-chunk transfer, a stale receipt and no bundled TransSans file.
+    const bytes = require("node:fs").readFileSync(
+      process.argv[3] || directory + "/webroot/TransSans-VF.ttf",
+    );
+    const hash = require("node:crypto")
+      .createHash("sha256")
+      .update(bytes)
+      .digest("hex");
+    const chunks = [];
+    for (let i = 0; i < bytes.length; i += 196608)
+      chunks.push(bytes.subarray(i, i + 196608).toString("base64"));
+    await page.evaluate(
+      ({ hash, chunks, size }) => {
+        window.response = [
+          0,
+          "STATE=active\nFILE=custom\nACTIVE_SHA=" +
+            hash +
+            "\nBACKUP=available",
+          "",
+        ];
+        window.ksu.exec = (cmd, opts, key) => {
+          const [, , action, , index] = cmd.split(" ");
+          calls.push(action);
+          if (action === "preview")
+            window[key](0, size + "\n" + chunks[index], "");
+          else window[key](...response);
+        };
+      },
+      { hash, chunks, size: bytes.length },
+    );
+    await page.click("#probe");
+    await page.waitForSelector(".active-font");
+    const name = await page.textContent("#name");
+    assert(name && name !== "Пользовательский TTF");
+    if (process.argv[4]) assert.equal(name, process.argv[4]);
+    assert(
+      await page.evaluate(
+        () =>
+          document.fonts.check("400 16px Installed") &&
+          getComputedStyle(
+            document.querySelector("#sample"),
+          ).fontFamily.startsWith("Installed"),
+      ),
+    );
+    assert(await page.isVisible("#install"));
+    assert(!(await page.textContent("#log")).includes(chunks[0]));
+    await page.setInputFiles("#file", file);
+    await page.waitForSelector("#reset");
+    assert.equal(await page.textContent("#name"), file.name);
+    await page.click("#reset");
+    assert.equal(await page.textContent("#name"), name);
+    await page.evaluate(() => {
+      window.response[1] += "\nPAYLOAD=missing";
+    });
+    await page.click("#lang");
+    assert.equal(await page.textContent("#name"), name);
+    assert(
+      (await page.isVisible("#preview")) && (await page.isVisible("#download")),
+    );
+    await page.evaluate(() => {
+      window.response[1] =
+        "STATE=active\nFILE=custom\nBACKUP=available\nACTIVE_SHA=" +
+        "0".repeat(64);
+    });
+    await page.click("#probe");
+    assert(
+      (await page.isHidden("#preview")) && (await page.isVisible("#restore")),
+    );
+    await page.evaluate(() => {
+      window.response[1] = "STATE=active\nFILE=transsans";
+    });
+    await page.click("#probe");
+    assert.equal(await page.textContent("#name"), "TransSans VF");
+    assert(await page.isVisible("#preview"));
+    console.log(
+      "PASS active preview, cancel, language, digest mismatch, reset",
+      name,
+    );
     await page.evaluate(() => {
       delete window.ksu;
     });
