@@ -12,6 +12,8 @@ Both variants require root, Android 17 (API 37) and user 0.
 
 ## Magisk updates · v0.4.1
 
+**Tested on a OnePlus 15 running OxygenOS 17** (`CPH2747_17.0.2.301(EX01)`). We installed the v0.4.1 ZIP from GitHub over v0.4.0 through Magisk. **TransSans VF stayed active after reboot** without being reapplied. Magisk automatically fetched `update.json` from GitHub (HTTP 200). The returned version code matched the installed version (`401`).
+
 If you are running v0.4.0 or earlier, install the [v0.4.1 ZIP](https://github.com/vladon/TransSans-OP15/releases/download/v0.4.1/TransSans-OP15-Magisk-v0.4.1.zip) over it in Magisk once and reboot. From v0.4.1, Magisk checks for new releases via `updateJson`. You decide when to install them. You can keep your active font during an upgrade.
 
 ## Font catalog in v0.4.0
@@ -61,6 +63,7 @@ The slider reads the selected or active TTF’s `wght` axis and affects only the
 
 **What we tested on a OnePlus 15 CPH2747 running OxygenOS 17.0.2.301(EX01)**
 
+- **v0.4.0 → v0.4.1 via Magisk.** The active TransSans VF file retained its SHA-256 hash. WebUI showed the active font and its preview. We verified that Magisk fetched `update.json` automatically. As v0.4.1 was the latest release, we could not yet test the prompt to install a newer version.
 - **Final v0.4.0 release from GitHub.** We installed the final v0.4.0 ZIP through Magisk over the v0.4.0 test build. **TransSans VF stayed active after reboot** without being reapplied. The font’s SHA-256 and rollback data were unchanged. We verified both OPlus links, the More selection, the font name and the WebUI preview at weights 400 and 700.
 - **v0.4.0 · catalog and ZIP import.** We upgraded from v0.3.0 to the v0.4.0 test build through Magisk. Medeo Sans stayed active. We downloaded and previewed **all 12 catalog fonts** in WebUI. We then selected the official OPPO Sans 4.0 ZIP, previewed weights 400 and 700 and applied the extracted TTF. After reboot, we verified its SHA-256, both OPlus links, the [More selection](../screenshots/v040/oppo-more.png) and the active OPPO Sans preview in WebUI. Rollback data remained intact.
 - **Upgrade to the final v0.3.0 release.** We installed the final v0.3.0 ZIP from GitHub over the v0.3.0 test build using Magisk. **Medeo Sans stayed active after reboot** without needing to be reapplied. We verified the Medeo Sans Regular name and preview in WebUI. Medeo Sans was the only entry under Download more fonts. SHA-256 checksums for the font and rollback data remained unchanged.
